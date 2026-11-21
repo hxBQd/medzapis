@@ -61,12 +61,18 @@ def create_app(config=None):
     @click.option(
         "--force", is_flag=True, help="удалить существующую базу и создать заново"
     )
-    def init_db_command(force):
+    @click.option(
+        "--today",
+        help="опорная дата начальных данных ГГГГ-ММ-ДД (для демонстрации; по умолчанию - текущий день)",
+    )
+    def init_db_command(force, today):
         path = Path(app.config["DATABASE"])
         if force and path.exists():
             path.unlink()
-        db.init_db(path)
+        try:
+            db.init_db(path, today=today)
+        except ValueError:
+            raise click.BadParameter("ожидается дата ГГГГ-ММ-ДД", param_hint="--today")
         click.echo(f"База готова: {path}")
 
     return app
-

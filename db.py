@@ -2,7 +2,7 @@
 
 import sqlite3
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 from flask import current_app, g
@@ -43,8 +43,14 @@ def transaction():
     con.execute("COMMIT")
 
 
-def init_db(path):
-    """Создать базу из db/schema.sql и db/seed.sql, если в файле ещё нет таблиц."""
+def init_db(path, today=None):
+    """Создать базу из db/schema.sql и db/seed.sql, если в файле ещё нет таблиц.
+
+    today - опорная дата начальных данных (ГГГГ-ММ-ДД, строка или date). По умолчанию None: seed.sql сам берёт
+    текущий день СУБД (date('now', 'localtime')). Явная дата нужна только тестам и демонстрационным сборкам.
+    """
+    if today is not None:
+        today = (today if isinstance(today, date) else date.fromisoformat(today)).isoformat()
     con = connect(path)
     try:
         if (
@@ -54,6 +60,10 @@ def init_db(path):
             == 0
         ):
             con.executescript((DB_DIR / "schema.sql").read_text(encoding="utf-8"))
+            if today is not None:
+                # seed.sql создаёт seed_ctx сам (CREATE ... IF NOT EXISTS); готовая таблица подменяет «сегодня».
+                con.execute("CREATE TEMP TABLE seed_ctx (today TEXT NOT NULL)")
+                con.execute("INSERT INTO seed_ctx (today) VALUES (?)", (today,))
             con.executescript((DB_DIR / "seed.sql").read_text(encoding="utf-8"))
             con.execute("PRAGMA foreign_keys = ON")
             if con.execute("PRAGMA foreign_key_check").fetchall():

@@ -14,11 +14,15 @@ sys.path.insert(0, str(ROOT))
 import db as dbmod  # noqa: E402
 from app import create_app  # noqa: E402
 
+# Тестовое «сегодня»: опорная дата seed.sql (все даты событий считаются от неё) и время, подменяемое в тестах
+# (booking/schedule/reports.now_dt = 2026-11-09 08:00). В обычном запуске приложения опорная дата - текущий день.
+SEED_TODAY = "2026-11-09"
+
 
 @pytest.fixture(scope="session")
 def template_db(tmp_path_factory):
     path = tmp_path_factory.mktemp("tpl") / "template.db"
-    dbmod.init_db(path)
+    dbmod.init_db(path, today=SEED_TODAY)
     return path
 
 

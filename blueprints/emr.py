@@ -5,6 +5,7 @@ from datetime import date, datetime
 from flask import Blueprint, abort, g, redirect, render_template, request, url_for
 
 from auth import DOCTOR, roles_required
+from blueprints import booking
 from db import get_db, log_op, transaction
 from messages import MESSAGES, flash_msg, text
 
@@ -59,12 +60,12 @@ def _error(code, status, log=None, **kw):
 @roles_required(DOCTOR)
 def today():
     """S09 (процесс 2.2): записи врача на дату со статусами «активна» и «явился», по времени."""
-    doc, day = _doctor(), request.args.get("date") or date.today().isoformat()
+    doc, day = _doctor(), request.args.get("date") or booking.now_dt().date().isoformat()
     try:
         date.fromisoformat(day)
     except ValueError:
         flash_msg("M05", поля="Дата")
-        day = date.today().isoformat()
+        day = booking.now_dt().date().isoformat()
     rows = (
         get_db()
         .execute(
@@ -185,7 +186,7 @@ def visit(aid):
                 confirm=confirm,
                 services=services,
                 rx=rx,
-                today=date.today().isoformat(),
+                today=booking.now_dt().date().isoformat(),
             ),
             status,
         )

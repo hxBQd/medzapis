@@ -31,8 +31,10 @@ def serve(port, db_path):
 
     fixed = lambda: datetime(2026, 11, 9, 8, 0)  # noqa: E731
     booking.now_dt = reports.now_dt = schedule.now_dt = fixed
+    import db
     from app import create_app
 
+    db.init_db(db_path, today=TODAY)  # база с опорной датой seed = «сегодня» снимков
     create_app().run(port=port, use_reloader=False)
 
 
