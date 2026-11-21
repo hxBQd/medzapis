@@ -14,7 +14,9 @@ import db
 ROOT = Path(__file__).resolve().parent
 # Модули с экранами; каждый отдаёт Blueprint bp (и, по желанию, init_app(app) для команд CLI).
 # Отсутствующий модуль пропускается, чтобы ядро работало до готовности остальных.
-# QUESTION: почему отсутствует blueprints.emr_orders.py
+# blueprints.emr_orders (назначения и результаты) здесь намеренно не указан: файл существует, но его Blueprint
+# регистрирует blueprints.emr через init_app(app). Добавлять его в этот список нельзя: повторная регистрация
+# даст ValueError («The name 'emr_orders' is already registered»).
 BLUEPRINT_MODULES = [
     "blueprints.booking",
     "blueprints.changes",
@@ -67,3 +69,4 @@ def create_app(config=None):
         click.echo(f"База готова: {path}")
 
     return app
+
