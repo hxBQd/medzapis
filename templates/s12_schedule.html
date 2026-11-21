@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Расписание и загрузка — МедЗапись{% endblock %}
+{% block content %}
+<h1>Расписание и загрузка врачей</h1>
+<form method="get" class="form no-print" style="grid-auto-flow:column;align-items:end">
+  {% if broad %}<label>Врач
+    <select name="doctor_id"><option value="">Все врачи</option>
+      {% for d in doctors %}<option value="{{ d.id }}"{% if sel == d.id %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    </select></label>{% endif %}
+  <label>Дата с <input type="date" name="date_from" value="{{ d1 }}"></label>
+  <label>Дата по <input type="date" name="date_to" value="{{ d2 }}"></label>
+  <button class="btn primary" type="submit">Показать</button>
+  {% if user.role == 'регистратор' %}<a class="btn" href="{{ url_for('schedule.manage') }}">Изменить расписание</a>{% endif %}
+</form>
+{% if load is not none %}
+<h2>Загрузка</h2>
+<table id="load">
+  <tr><th>Врач</th><th>Плановых интервалов</th><th>Занято</th><th>Загрузка, %</th></tr>
+  {% for r in load %}<tr><td>{{ r.name }}</td><td>{{ r.planned }}</td><td>{{ r.busy }}</td><td>{{ r.pct }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+{% if slots %}
+<h2>Интервалы приёма</h2>
+<table id="slots">
+  <tr><th>Дата</th><th>Время</th>{% if broad %}<th>Врач</th>{% endif %}<th>Кабинет</th><th>Состояние</th>{% if show_patient %}<th>Пациент</th>{% endif %}</tr>
+  {% for s in slots %}<tr><td>{{ s.date }}</td><td>{{ s.time }}</td>{% if broad %}<td>{{ s.doctor }}</td>{% endif %}<td>{{ s.room }}</td><td>{{ s.state }}</td>{% if show_patient %}<td>{{ s.patient }}</td>{% endif %}</tr>{% endfor %}
+</table>
+{% if more %}<p class="flash warning">Показаны первые {{ slots|length }} интервалов; сузьте период или выберите врача.</p>{% endif %}
+{% endif %}
+{% endblock %}

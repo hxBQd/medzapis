@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Состояние системы{% endblock %}
+{% block content %}
+<h1>Состояние системы</h1>
+<p><a href="{{ url_for('system.log') }}">Журнал операций</a></p>
+<table>
+  <tr><th>База данных</th><td>{{ st.db_detail }}{% if st.size_kb is not none %}, размер {{ st.size_kb }} КБ{% endif %}</td></tr>
+  <tr><th>Шлюз уведомлений</th><td>{{ 'доступен' if st.gateway_ok else 'недоступен' }}</td></tr>
+  <tr><th>Очередь уведомлений</th><td>{% if st.queue is none %}нет данных{% else %}ожидает – {{ st.queue.get('ожидает', 0) }}, ошибка – {{ st.queue.get('ошибка', 0) }}{% endif %}</td></tr>
+  <tr><th>Последняя копия</th><td>нет данных</td></tr>
+</table>
+<form method="post" action="{{ url_for('system.state_check') }}" style="display:inline"><button>Проверить состояние</button></form>
+<form method="post" action="{{ url_for('day.send_reminders') }}" style="display:inline"><button>Запустить рассылку напоминаний</button></form>
+<h2>Последние ошибки</h2>
+{% if st.errors %}
+<table>
+  <tr><th>Дата и время</th><th>Пользователь</th><th>Операция</th><th>Описание</th></tr>
+  {% for r in st.errors %}<tr><td>{{ r.logged_at }}</td><td>{{ r.login or '—' }}</td><td>{{ r.operation_type }}</td><td>{{ r.description }}</td></tr>{% endfor %}
+</table>
+<p><a href="{{ url_for('system.log', kind='ошибка') }}">Весь журнал ошибок</a></p>
+{% else %}<p>Ошибок нет.</p>{% endif %}
+{% endblock %}

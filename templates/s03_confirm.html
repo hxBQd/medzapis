@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Оформление записи{% endblock %}
+{% block content %}
+<h1>Оформление записи на приём</h1>
+<table>
+  <tr><th>Врач</th><td>{{ slot.doctor }} ({{ slot.specialty }})</td></tr>
+  <tr><th>Дата</th><td>{{ slot.start_at|rudate }}</td></tr>
+  <tr><th>Время</th><td>{{ slot.start_at|hhmm }}</td></tr>
+  <tr><th>Кабинет</th><td>{{ slot.room }}</td></tr>
+  {% if own %}<tr><th>Пациент</th><td>{{ patient.last_name }} {{ patient.first_name }} {{ patient.middle_name or '' }}</td></tr>{% endif %}
+</table>
+{% if not problem %}
+<form method="post" class="form narrow">
+  {% if not own %}<label>Номер карты пациента * <input name="card_number" value="{{ card }}" autofocus required></label>{% endif %}
+  <div><button class="btn primary" type="submit">Подтвердить запись</button>
+       <a class="btn" href="{{ url_for('booking.search') }}">Назад</a></div>
+</form>
+{% else %}
+<p><a class="btn" href="{{ url_for('booking.search') }}">Назад</a></p>
+{% endif %}
+{% endblock %}

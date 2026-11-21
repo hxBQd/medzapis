@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Журнал{% endblock %}
+{% block content %}
+<h1>Журнал операций</h1>
+<p><a href="{{ url_for('system.state') }}">Состояние системы</a></p>
+<form method="get" action="{{ url_for('system.log') }}">
+  <label>Дата с <input type="date" name="date_from" value="{{ q.date_from }}"></label>
+  <label>Дата по <input type="date" name="date_to" value="{{ q.date_to }}"></label>
+  <label>Вид <select name="kind"><option value="">все</option>{% for k in kinds %}<option{% if k == q.kind %} selected{% endif %}>{{ k }}</option>{% endfor %}</select></label>
+  <label>Пользователь <select name="user"><option value="">все</option>{% for u in users %}<option value="{{ u.id }}"{% if q.user == u.id|string %} selected{% endif %}>{{ u.login }}</option>{% endfor %}</select></label>
+  <button>Показать</button>
+</form>
+{% if rows %}
+<p>Записей: {{ total }}{% if shown < total %}, показаны последние {{ shown }}{% endif %}.</p>
+<table>
+  <tr><th>Дата и время</th><th>Пользователь</th><th>Вид</th><th>Операция</th><th>Объект</th><th>Описание</th></tr>
+  {% for r in rows %}
+  <tr><td>{{ r.logged_at }}</td><td>{{ r.login or '—' }}</td><td>{{ r.event_kind }}</td><td>{{ r.operation_type }}</td>
+      <td>{% if r.object_name %}{{ r.object_name }}{% if r.object_id is not none %} #{{ r.object_id }}{% endif %}{% endif %}</td><td>{{ r.description }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p>Записей по заданным условиям нет.</p>{% endif %}
+{% endblock %}

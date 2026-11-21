@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Права ролей{% endblock %}
+{% block content %}
+<h1>Права ролей</h1>
+<p><a href="{{ url_for('admin.users') }}">Учётные записи</a></p>
+<nav class="tabs">{% for x in roles %}<a href="{{ url_for('admin.roles', role_id=x.id) }}"{% if x.id == role.id %} class="active"{% endif %}>{{ x.name }}</a>{% endfor %}</nav>
+<form method="post" action="{{ url_for('admin.roles') }}">
+  <input type="hidden" name="role_id" value="{{ role.id }}">
+  {% for p in perms %}
+    {% if loop.first or perms[loop.index0 - 1].subsystem != p.subsystem %}<h3>{{ p.subsystem }}</h3>{% endif %}
+    <label><input type="checkbox" name="perm" value="{{ p.id }}"{% if p.id in have %} checked{% endif %}> {{ p.name }} <small>({{ p.code }})</small></label><br>
+  {% endfor %}
+  <button>Сохранить права</button>
+</form>
+{% endblock %}

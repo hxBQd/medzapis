@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Перенос записи{% endblock %}
+{% block content %}
+<h1>Перенос записи на {{ appt.start_at|rudate }} {{ appt.start_at|hhmm }}</h1>
+{% if slots %}
+<form method="post" action="{{ url_for('changes.reschedule_view', appt_id=appt.id) }}" class="form narrow">
+  {% for s in slots %}
+  <label><input type="radio" name="slot_id" value="{{ s.id }}" required> {{ s.start_at|rudate }} {{ s.start_at|hhmm }}, {{ s.doctor }}, кабинет {{ s.room }}</label>
+  {% endfor %}
+  <label>Причина переноса <input name="reason" maxlength="200"></label>
+  <div><button class="btn primary" type="submit">Перенести сюда</button> <a class="btn" href="{{ url_for('auth.home') }}">Назад</a></div>
+</form>
+{% else %}<p><a class="btn" href="{{ url_for('auth.home') }}">Назад</a></p>{% endif %}
+{% endblock %}

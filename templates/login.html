@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Вход в систему{% endblock %}
+{% block content %}
+<h1>Вход в систему</h1>
+<form method="post" action="{{ url_for('auth.login') }}" class="form narrow">
+  <label>Логин <input name="login" autocomplete="username" autofocus required></label>
+  <label>Пароль <input name="password" type="password" autocomplete="current-password" required></label>
+  <button class="btn primary" type="submit">Войти</button>
+</form>
+{% endblock %}

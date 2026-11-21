@@ -1,0 +1,69 @@
+"""Фабрика приложения АИС «МедЗапись»: create_app, подключение модулей, команда init-db."""
+
+import importlib
+import os
+from datetime import timedelta
+from pathlib import Path
+
+import click
+from flask import Flask
+
+import auth
+import db
+
+ROOT = Path(__file__).resolve().parent
+# Модули с экранами; каждый отдаёт Blueprint bp (и, по желанию, init_app(app) для команд CLI).
+# Отсутствующий модуль пропускается, чтобы ядро работало до готовности остальных.
+# QUESTION: почему отсутствует blueprints.emr_orders.py
+BLUEPRINT_MODULES = [
+    "blueprints.booking",
+    "blueprints.changes",
+    "blueprints.patient_area",
+    "blueprints.emr",
+    "blueprints.schedule",
+    "blueprints.reports",
+    "blueprints.admin",
+    "blueprints.system",
+    "blueprints.day",
+]
+
+
+def create_app(config=None):
+    app = Flask(__name__)
+    app.config.update(
+        SECRET_KEY=os.environ.get("SECRET_KEY", "dev-only-change-me"),
+        DATABASE=os.environ.get("MEDZAPIS_DB", str(ROOT / "instance" / "medzapis.db")),
+        SESSION_TIMEOUT=15 * 60,
+        PERMANENT_SESSION_LIFETIME=timedelta(minutes=15),
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.environ.get("MEDZAPIS_SECURE_COOKIE") == "1",
+    )
+    app.config.update(config or {})
+    Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
+    db.init_db(app.config["DATABASE"])
+    app.teardown_appcontext(db.close_db)
+    app.register_blueprint(auth.bp)
+    for name in BLUEPRINT_MODULES:
+        try:
+            module = importlib.import_module(name)
+        except ModuleNotFoundError as exc:
+            if exc.name not in (name, name.split(".")[0]):
+                raise
+            continue
+        app.register_blueprint(module.bp)
+        if hasattr(module, "init_app"):
+            module.init_app(app)
+
+    @app.cli.command("init-db")
+    @click.option(
+        "--force", is_flag=True, help="удалить существующую базу и создать заново"
+    )
+    def init_db_command(force):
+        path = Path(app.config["DATABASE"])
+        if force and path.exists():
+            path.unlink()
+        db.init_db(path)
+        click.echo(f"База готова: {path}")
+
+    return app

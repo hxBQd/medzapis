@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Мои пациенты{% endblock %}
+{% block content %}
+<h1>Записанные пациенты</h1>
+<form class="no-print" method="get" action="{{ url_for('emr.today') }}">
+  <label>Дата <input type="date" name="date" value="{{ day }}"></label>
+  <button class="btn primary" type="submit">Показать</button>
+</form>
+<table>
+  <tr><th>Время</th><th>Пациент</th><th>Номер карты</th><th>Статус</th><th></th></tr>
+  {% for r in rows %}
+  <tr><td>{{ r.time }}</td><td>{{ r.fio }}</td><td>{{ r.card_number }}</td><td>{{ r.status }}</td>
+    <td><a class="btn" href="{{ url_for('emr.visit', aid=r.id) }}">Приём</a>
+        <a class="btn" href="{{ url_for('emr.patient_card', pid=r.pid) }}">Карта</a></td></tr>
+  {% else %}
+  <tr><td colspan="5">Записанных пациентов на эту дату нет.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

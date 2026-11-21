@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Формирование расписания — МедЗапись{% endblock %}
+{% block content %}
+<h1>Формирование и корректировка расписания</h1>
+{% macro doc_select(sel) %}<select name="doctor_id" required><option value="">—</option>
+  {% for d in doctors %}<option value="{{ d.id }}"{% if sel|string == d.id|string %} selected{% endif %}>{{ d.name }}</option>{% endfor %}</select>{% endmacro %}
+<h2>Формирование</h2>
+<form method="post" action="{{ url_for('schedule.generate') }}" class="form" id="gen">
+  <label>Врач* {{ doc_select(f.doctor_id) }}</label>
+  <label>Дата с* <input type="date" name="date_from" value="{{ f.date_from }}"></label>
+  <label>Дата по* <input type="date" name="date_to" value="{{ f.date_to }}"></label>
+  <label>Начало работы* <input name="start" value="{{ f.start }}"></label>
+  <label>Конец работы* <input name="end" value="{{ f.end }}"></label>
+  <label>Длительность приёма, мин* <input name="duration" value="{{ f.duration }}"></label>
+  <label>Обед с <input name="lunch_from" value="{{ f.lunch_from }}"></label>
+  <label>Обед по <input name="lunch_to" value="{{ f.lunch_to }}"></label>
+  <label><span><input type="checkbox" name="skip_weekends" value="1"{% if f.skip_weekends %} checked{% endif %}> Исключить выходные</span></label>
+  <div><button class="btn primary" type="submit">Сформировать расписание</button></div>
+</form>
+<h2>Корректировка</h2>
+<form method="post" action="{{ url_for('schedule.absence') }}" class="form" id="abs">
+  <label>Врач* {{ doc_select(f.doctor_id) }}</label>
+  <label>Дата с* <input type="date" name="date_from" value="{{ f.date_from }}"></label>
+  <label>Дата по* <input type="date" name="date_to" value="{{ f.date_to }}"></label>
+  <label>Причина* <select name="reason"><option value="">—</option>
+    {% for r in ('отпуск', 'перерыв') %}<option{% if f.reason == r %} selected{% endif %}>{{ r }}</option>{% endfor %}</select></label>
+  <div><button class="btn primary" type="submit">Отметить недоступным</button></div>
+</form>
+{% if affected %}
+<h2>Затронутые записи</h2>
+<table id="affected">
+  <tr><th>Дата</th><th>Время</th><th>Пациент</th><th></th></tr>
+  {% for a in affected %}<tr><td>{{ a.date }}</td><td>{{ a.time }}</td><td>{{ a.patient }}</td>
+    <td><a class="btn" href="/booking/search?move={{ a.id }}">Перенести</a></td></tr>{% endfor %}
+</table>
+{% endif %}
+{% endblock %}

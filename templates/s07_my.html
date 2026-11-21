@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Мои записи{% endblock %}
+{% block content %}
+<h1>Личный кабинет</h1>
+<table>
+  <tr><th>ФИО</th><td>{{ p.last_name }} {{ p.first_name }} {{ p.middle_name or '' }}</td></tr>
+  <tr><th>Номер карты</th><td>{{ p.card_number }}</td></tr>
+  <tr><th>Полис</th><td>{{ p.policy_number or '—' }}</td></tr>
+  <tr><th>Телефон</th><td>{{ p.phone or '—' }}</td></tr>
+  <tr><th>E-mail</th><td>{{ p.email or '—' }}</td></tr>
+</table>
+<h2>Мои записи</h2>
+<p><a class="btn primary" href="{{ url_for('booking.search') }}">Записаться на приём</a> <a class="btn" href="{{ url_for('patient_area.extract') }}">Выписка из карты</a></p>
+<table>
+  <tr><th>Дата</th><th>Время</th><th>Врач</th><th>Кабинет</th><th>Статус</th><th>Напоминание</th><th></th></tr>
+  {% for a in appts %}
+  <tr><td>{{ a.start_at|rudate }}</td><td>{{ a.start_at|hhmm }}</td><td>{{ a.doctor }}</td><td>{{ a.room }}</td><td>{{ a.status }}</td><td>{{ a.reminder }}</td>
+      <td><a class="btn" href="{{ url_for('booking.ticket', appt_id=a.id) }}">Талон</a>
+      {% if a.can_change %}
+        <a class="btn" href="{{ url_for('patient_area.move', appt_id=a.id) }}">Перенести</a>
+        <form method="post" action="{{ url_for('changes.cancel_view', appt_id=a.id) }}" style="display:inline"><button class="btn" type="submit">Отменить запись</button></form>
+      {% endif %}</td></tr>
+  {% else %}<tr><td colspan="7">Записей нет.</td></tr>{% endfor %}
+</table>
+<h2>История обращений</h2>
+{% if visits %}
+<table>
+  <tr><th>Дата</th><th>Врач</th><th>Диагноз</th><th>Рекомендации</th><th>Назначения и результаты</th></tr>
+  {% for v in visits %}
+  <tr><td>{{ v.start_at|rudate }}</td><td>{{ v.doctor }}</td><td>{% if v.dcode %}{{ v.dcode }} {{ v.dname }}{% else %}—{% endif %}</td>
+      <td>{{ v.recommendations or '—' }}</td><td>{{ v.services|join('; ') or '—' }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p>{{ no_history }}</p>{% endif %}
+{% endblock %}

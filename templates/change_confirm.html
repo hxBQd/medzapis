@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Подтверждение{% endblock %}
+{% block content %}
+<form method="post" action="{{ action }}" class="form narrow">
+  {% for name, value in fields.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+  <input type="hidden" name="confirm" value="yes">
+  <div><button class="btn primary" type="submit">{{ yes }}</button>
+       <a class="btn" href="{{ url_for('auth.home') }}">Нет, оставить</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Карта пациента{% endblock %}
+{% block content %}
+<h1>Карта пациента</h1>
+<table>
+  <tr><th>Пациент</th><td>{{ pat.last_name }} {{ pat.first_name }} {{ pat.middle_name or '' }}</td>
+      <th>Номер карты</th><td>{{ pat.card_number }}</td></tr>
+  <tr><th>Дата рождения</th><td>{{ pat.birth_date }}</td><th>Телефон</th><td>{{ pat.phone or '—' }}</td></tr>
+  <tr><th>Полис</th><td colspan="3">{{ pat.policy_number or '—' }}</td></tr>
+</table>
+<p class="no-print">
+  {% if show_all %}<a class="btn" href="{{ url_for('emr.patient_card', pid=pat.id) }}">Скрыть версии</a>
+  {% else %}<a class="btn" href="{{ url_for('emr.patient_card', pid=pat.id, versions=1) }}">Показать версии</a>{% endif %}
+  <a class="btn primary" href="{{ url_for('emr.visit', aid=appt_id) }}">Открыть приём</a>
+  <a class="btn" href="{{ url_for('emr.today') }}">Назад к списку</a>
+</p>
+<table>
+  <tr><th>Дата</th><th>Врач</th><th>Статус записи</th><th>Жалобы</th><th>Диагноз</th><th>Рекомендации</th><th>Версия</th><th>Назначения и результаты</th></tr>
+  {% for v in visits %}{% for r in (v.recs or [None]) %}
+  <tr>
+    {% if loop.first %}<td rowspan="{{ loop.length }}">{{ v.a.start_at[:16] }}</td><td rowspan="{{ loop.length }}">{{ v.a.doctor }}</td><td rowspan="{{ loop.length }}">{{ v.a.status }}</td>{% endif %}
+    <td>{{ r.complaints if r else '—' }}</td><td>{% if r and r.code %}{{ r.code }} {{ r.name }}{% else %}—{% endif %}</td>
+    <td>{{ (r.recommendations if r else '') or '—' }}</td><td>{{ r.version_no if r else '—' }}</td>
+    {% if loop.first %}<td rowspan="{{ loop.length }}">{% for x in v.rx %}{{ x.name }} ({{ x.status }}){% if x.result_text %}: {{ x.result_text }}{% endif %}{% if not loop.last %}<br>{% endif %}{% else %}—{% endfor %}</td>{% endif %}
+  </tr>
+  {% endfor %}{% endfor %}
+</table>
+{% endblock %}

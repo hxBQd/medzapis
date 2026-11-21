@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<h1>Здравствуйте, {{ user.name }}</h1>
+<p>Роль: {{ user.role }}. Выберите раздел в меню:</p>
+<ul class="home-menu">
+  {% for item in menu %}
+    <li>{% if item.ok %}<a href="{{ item.path }}">{{ item.label }}</a>{% else %}<span class="off">{{ item.label }}</span>{% endif %}</li>
+  {% endfor %}
+</ul>
+{% endblock %}

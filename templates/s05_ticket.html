@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Талон на приём{% endblock %}
+{% block content %}
+<div class="ticket">
+  <h1>Талон на приём</h1>
+  <table>
+    <tr><th>Номер записи</th><td>{{ t.id }}</td></tr>
+    <tr><th>Пациент</th><td>{{ t.patient }}</td></tr>
+    <tr><th>Номер карты</th><td>{{ t.card_number }}</td></tr>
+    <tr><th>Врач</th><td>{{ t.doctor }}</td></tr>
+    <tr><th>Специальность</th><td>{{ t.specialty }}</td></tr>
+    <tr><th>Дата</th><td>{{ t.start_at|rudate }}</td></tr>
+    <tr><th>Время</th><td>{{ t.start_at|hhmm }}</td></tr>
+    <tr><th>Кабинет</th><td>{{ t.room }}</td></tr>
+    <tr><th>Статус</th><td>{{ t.status }}</td></tr>
+  </table>
+</div>
+<p class="no-print"><button class="btn primary" type="button" onclick="window.print()">Печать</button>
+   <a class="btn" href="{{ back }}">Назад</a></p>
+{% endblock %}

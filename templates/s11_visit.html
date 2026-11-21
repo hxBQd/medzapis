@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Приём{% endblock %}
+{% block content %}
+<h1>Приём</h1>
+<table>
+  <tr><th>Пациент</th><td>{{ ap.fio }} (карта {{ ap.card_number }})</td>
+      <th>Приём</th><td>{{ when }}</td><th>Версия записи</th><td>{{ version or 'ещё нет' }}</td></tr>
+</table>
+<form class="form" method="post" action="{{ url_for('emr.visit', aid=ap.id) }}">
+  <label>Жалобы * <textarea name="complaints" rows="3">{{ form.complaints }}</textarea></label>
+  <label>Диагноз * (код или название по МКБ-10)
+    <input name="diagnosis" list="dx" value="{{ form.diagnosis }}" autocomplete="off">
+    <datalist id="dx">{% for d in dxs %}<option value="{{ d.code }}">{{ d.name }} ({{ d.level }})</option>{% endfor %}</datalist></label>
+  <label>Рекомендации <textarea name="recommendations" rows="3">{{ form.recommendations }}</textarea></label>
+  {% if confirm %}<input type="hidden" name="confirm" value="1">
+  <p><button class="btn primary" type="submit">Да, изменить диагноз</button>
+     <a class="btn" href="{{ url_for('emr.visit', aid=ap.id) }}">Нет, вернуться</a></p>
+  {% else %}<p><button class="btn primary" type="submit">Сохранить запись</button>
+     <a class="btn" href="{{ url_for('emr.today', date=ap.start_at[:10]) }}">Назад к списку</a></p>{% endif %}
+</form>
+<h2>Назначения</h2>
+<form class="form" method="post" action="{{ url_for('emr_orders.add_rx', aid=ap.id) }}">
+  <label>Вид услуги * <select name="service_type_id">{% for s in services %}<option value="{{ s.id }}">{{ s.name }} ({{ s.category }})</option>{% endfor %}</select></label>
+  <label>Комментарий <input name="comment"></label>
+  <p><button class="btn primary" type="submit">Добавить назначение</button></p>
+</form>
+<table>
+  <tr><th>Вид</th><th>Назначено</th><th>Статус</th><th>Результат</th></tr>
+  {% for r in rx %}
+  <tr><td>{{ r.name }}{% if r.comment %}<br>{{ r.comment }}{% endif %}</td><td>{{ r.prescribed_at[:16] }}</td><td>{{ r.status }}</td>
+    <td>{% if r.result_text %}{{ r.result_date }}: {{ r.result_text }}
+    {% elif r.status == 'назначено' %}
+      <form class="form" method="post" action="{{ url_for('emr_orders.add_result', rid=r.id) }}">
+        <label>Дата результата <input type="date" name="result_date" value="{{ today }}"></label>
+        <label>Текст результата <textarea name="result_text" rows="2"></textarea></label>
+        <p><button class="btn primary" type="submit">Внести результат</button></p>
+      </form>
+      <form method="post" action="{{ url_for('emr_orders.cancel_rx', rid=r.id) }}"><button class="btn" type="submit">Отменить назначение</button></form>
+    {% else %}—{% endif %}</td></tr>
+  {% else %}
+  <tr><td colspan="4">Назначений нет.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Отчёты — МедЗапись{% endblock %}
+{% block content %}
+<style>.print-only { display: none; } @media print { .print-only { display: block; margin-bottom: 8pt; } }</style>
+<h1 class="no-print">Отчёты</h1>
+<form method="get" action="{{ url_for('reports.index') }}" class="form no-print" id="rep">
+  <label>Отчёт <select name="report">
+    {% for k, t in titles.items() %}<option value="{{ k }}"{% if k == kind %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+  <label>Период с <input type="date" name="date_from" value="{{ d1 }}"></label>
+  <label>Период по <input type="date" name="date_to" value="{{ d2 }}"></label>
+  {% if doctors %}
+  <label>Врач <select name="doctor_id"><option value="">Все врачи</option>
+    {% for d in doctors %}<option value="{{ d.id }}"{% if p.doctor_id == d.id %} selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></label>
+  <label>Отделение <select name="department_id"><option value="">Все отделения</option>
+    {% for d in departments %}<option value="{{ d.id }}"{% if p.department_id == d.id %} selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></label>
+  {% endif %}
+  <label>Группировка (приёмы) <select name="group"><option value="doctor"{% if p.group == 'doctor' %} selected{% endif %}>Врачи</option>
+    <option value="dept"{% if p.group == 'dept' %} selected{% endif %}>Отделения</option></select></label>
+  <label>Уровень (заболеваемость) <select name="level"><option value="class"{% if p.level == 'class' %} selected{% endif %}>Класс</option>
+    <option value="block"{% if p.level == 'block' %} selected{% endif %}>Блок</option></select></label>
+  <label>Порог (неявки): не менее раз <input type="number" min="1" name="threshold" value="{{ p.threshold }}"></label>
+  <div>
+    <button class="btn primary" type="submit">Сформировать</button>
+    {% if can_csv %}<button class="btn" type="submit" name="format" value="csv">Выгрузить CSV</button>{% endif %}
+    {% if rows %}<button class="btn" type="button" onclick="window.print()">Печать</button>{% endif %}
+  </div>
+</form>
+{% if rows %}
+<div class="print-only"><h2>{{ title }}</h2>
+  <p>Период: {{ d1[8:10] }}.{{ d1[5:7] }}.{{ d1[:4] }} – {{ d2[8:10] }}.{{ d2[5:7] }}.{{ d2[:4] }}. Сформировано: {{ made }}. {{ user.name }}, {{ user.role }}.</p></div>
+<h2 class="no-print">{{ title }}</h2>
+<table id="report">
+  <tr>{% for h in head %}<th>{{ h }}</th>{% endfor %}</tr>
+  {% for r in rows %}<tr>{% for c in r %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}
+  <tr>{% for c in total %}<th>{{ c }}</th>{% endfor %}</tr>
+</table>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Записи на приём{% endblock %}
+{% block content %}
+<h1>Записи на приём</h1>
+<form method="get" action="{{ url_for('day.day') }}" class="form no-print">
+  <label>Дата <input type="date" name="date" value="{{ f.date }}"></label>
+  <label>Врач <select name="doctor_id"><option value="">все</option>
+    {% for d in doctors %}<option value="{{ d.id }}"{% if f.doctor_id == d.id|string %} selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></label>
+  <label>Статус <select name="status"><option value="">все</option>
+    {% for s in statuses %}<option{% if f.status == s %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+  <div><button class="btn primary" type="submit">Показать</button> <a class="btn" href="{{ url_for('booking.search') }}">Записать пациента</a></div>
+</form>
+<table>
+  <tr><th>Время</th><th>Пациент</th><th>Номер карты</th><th>Врач</th><th>Кабинет</th><th>Статус</th><th>Напоминание</th><th></th></tr>
+  {% for r in rows %}
+  <tr><td>{{ r.time }}</td><td>{{ r.patient }}</td><td>{{ r.card_number }}</td><td>{{ r.doctor }}</td><td>{{ r.room }}</td><td>{{ r.status }}</td><td>{{ r.reminder or '—' }}</td>
+    <td><a class="btn" href="{{ url_for('booking.ticket', appt_id=r.id) }}">Талон</a>
+    {% if r.status == 'активна' %}
+      <form method="post" action="{{ url_for('changes.attendance', appt_id=r.id) }}"><input type="hidden" name="result" value="present"><button class="btn">Пришёл</button></form>
+      <form method="post" action="{{ url_for('changes.attendance', appt_id=r.id) }}"><input type="hidden" name="result" value="absent"><button class="btn">Не пришёл</button></form>
+      <a class="btn" href="/booking/search?move={{ r.id }}">Перенести</a>
+      <form method="post" action="{{ url_for('changes.cancel_view', appt_id=r.id) }}"><button class="btn">Отменить запись</button></form>
+    {% endif %}</td></tr>
+  {% else %}<tr><td colspan="8">Записей на эту дату нет.</td></tr>{% endfor %}
+</table>
+{% endblock %}

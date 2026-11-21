@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Пациенты{% endblock %}
+{% block content %}
+<h1>Пациенты</h1>
+<form method="get" action="{{ url_for('patient_area.patients') }}" class="form narrow">
+  <label>Номер карты, фамилия или полис <input name="q" value="{{ q }}"></label>
+  <div><button class="btn primary" type="submit">Найти</button> <a class="btn" href="{{ url_for('patient_area.patients') }}">Очистить</a></div>
+</form>
+{% if q %}
+  <table>
+    <tr><th>Номер карты</th><th>ФИО</th><th>Дата рождения</th><th></th></tr>
+    {% for p in found %}
+    <tr><td>{{ p.card_number }}</td><td>{{ p.last_name }} {{ p.first_name }} {{ p.middle_name or '' }}</td><td>{{ p.birth_date|rudate }}</td>
+        <td><a class="btn" href="{{ url_for('booking.search') }}">Записать на приём</a></td></tr>
+    {% else %}<tr><td colspan="4">Ничего не найдено.</td></tr>{% endfor %}
+  </table>
+{% endif %}
+<h2>Регистрация нового пациента</h2>
+<form method="post" action="{{ url_for('patient_area.patients_new') }}" class="form narrow">
+  <label>Фамилия * <input name="last_name" value="{{ f.get('last_name', '') }}" required></label>
+  <label>Имя * <input name="first_name" value="{{ f.get('first_name', '') }}" required></label>
+  <label>Отчество <input name="middle_name" value="{{ f.get('middle_name', '') }}"></label>
+  <label>Дата рождения * <input name="birth_date" placeholder="ДД.ММ.ГГГГ" value="{{ f.get('birth_date', '') }}" required></label>
+  <label>Телефон <input name="phone" value="{{ f.get('phone', '') }}"></label>
+  <label>E-mail <input name="email" value="{{ f.get('email', '') }}"></label>
+  <label>Номер полиса <input name="policy_number" value="{{ f.get('policy_number', '') }}"></label>
+  <div><button class="btn primary" type="submit">Зарегистрировать</button></div>
+</form>
+{% endblock %}

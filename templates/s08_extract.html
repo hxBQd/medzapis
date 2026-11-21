@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Выписка из карты{% endblock %}
+{% block content %}
+<h1>Выписка из карты</h1>
+<form method="get" class="form narrow">
+  <label>Период с <input name="date_from" placeholder="ДД.ММ.ГГГГ" value="{{ f.date_from }}"></label>
+  <label>Период по <input name="date_to" placeholder="ДД.ММ.ГГГГ" value="{{ f.date_to }}"></label>
+  <div><button class="btn primary" type="submit" name="go" value="1">Сформировать</button> <a class="btn" href="{{ url_for('auth.home') }}">Назад</a></div>
+</form>
+{% if done %}
+<table>
+  <tr><th>ФИО</th><td>{{ p.last_name }} {{ p.first_name }} {{ p.middle_name or '' }}</td></tr>
+  <tr><th>Номер карты</th><td>{{ p.card_number }}</td></tr>
+  <tr><th>Дата рождения</th><td>{{ p.birth_date|rudate }}</td></tr>
+</table>
+{% if visits %}
+<table>
+  <tr><th>Дата</th><th>Врач</th><th>Жалобы</th><th>Диагноз</th><th>Рекомендации</th><th>Назначения и результаты</th></tr>
+  {% for v in visits %}
+  <tr><td>{{ v.start_at|rudate }}</td><td>{{ v.doctor }}</td><td>{{ v.complaints or '—' }}</td><td>{% if v.dcode %}{{ v.dcode }} {{ v.dname }}{% else %}—{% endif %}</td>
+      <td>{{ v.recommendations or '—' }}</td><td>{{ v.services|join('; ') or '—' }}</td></tr>
+  {% endfor %}
+</table>
+<p><button class="btn" onclick="window.print()">Печать</button></p>
+{% endif %}
+{% endif %}
+{% endblock %}

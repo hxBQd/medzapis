@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Поиск свободного времени{% endblock %}
+{% block content %}
+<h1>Поиск свободного времени</h1>
+<form method="get" action="{{ url_for('booking.search') }}" class="form">
+  <label>Специальность
+    <select name="specialty_id"><option value="">любая</option>
+      {% for s in specialties %}<option value="{{ s.id }}" {{ 'selected' if f.specialty_id == s.id|string }}>{{ s.name }}</option>{% endfor %}
+    </select></label>
+  <label>Врач
+    <select name="doctor_id"><option value="">любой</option>
+      {% for d in doctors %}<option value="{{ d.id }}" {{ 'selected' if f.doctor_id == d.id|string }}>{{ d.name }}</option>{% endfor %}
+    </select></label>
+  <label>Отделение
+    <select name="department_id"><option value="">любое</option>
+      {% for d in departments %}<option value="{{ d.id }}" {{ 'selected' if f.department_id == d.id|string }}>{{ d.name }}</option>{% endfor %}
+    </select></label>
+  <label>Дата с <input type="date" name="date_from" value="{{ f.date_from }}"></label>
+  <label>Дата по <input type="date" name="date_to" value="{{ f.date_to }}"></label>
+  <div><button class="btn primary" type="submit">Найти</button>
+       <a class="btn" href="{{ url_for('booking.search') }}">Сбросить</a></div>
+</form>
+{% if slots %}
+<table>
+  <tr><th>Дата</th><th>Время</th><th>Врач</th><th>Специальность</th><th>Кабинет</th>{% if can_book %}<th></th>{% endif %}</tr>
+  {% for s in slots %}
+  <tr><td>{{ s.start_at|rudate }}</td><td>{{ s.start_at|hhmm }}</td><td>{{ s.doctor }}</td><td>{{ s.specialty }}</td><td>{{ s.room }}</td>
+      {% if can_book %}<td><a class="btn" href="{{ url_for('booking.new', slot_id=s.id) }}">Записаться</a></td>{% endif %}</tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Справочник врачей — МедЗапись{% endblock %}
+{% block content %}
+<h1>Справочник врачей</h1>
+<table id="doctors">
+  <tr><th>ФИО</th><th>Специальность</th><th>Отделение</th><th>Кабинет</th><th>Главный врач</th><th>Учётная запись</th><th></th></tr>
+  {% for r in rows %}<tr><td>{{ r.name }}</td><td>{{ r.specialty }}</td><td>{{ r.department }}</td><td>{{ r.room_number or '' }}</td>
+    <td>{{ 'да' if r.is_chief else '' }}</td><td>{{ r.login or '' }}</td>
+    <td><a class="btn" href="{{ url_for('schedule.doctors', edit=r.id) }}">Изменить</a></td></tr>{% endfor %}
+</table>
+<p><a class="btn" href="{{ url_for('schedule.doctors') }}#docform">Добавить врача</a></p>
+<h2>{{ 'Изменить врача' if f.id else 'Новый врач' }}</h2>
+{% macro opt(items, sel, label) %}{% for i in items %}<option value="{{ i.id }}"{% if sel|string == i.id|string %} selected{% endif %}>{{ i[label] }}</option>{% endfor %}{% endmacro %}
+<form method="post" action="{{ url_for('schedule.doctors') }}" class="form" id="docform">
+  <input type="hidden" name="id" value="{{ f.id or '' }}">
+  <label>Фамилия* <input name="last_name" value="{{ f.last_name or '' }}"></label>
+  <label>Имя* <input name="first_name" value="{{ f.first_name or '' }}"></label>
+  <label>Отчество <input name="middle_name" value="{{ f.middle_name or '' }}"></label>
+  <label>Специальность* <select name="specialty_id"><option value="">—</option>{{ opt(specialties, f.specialty_id, 'name') }}</select></label>
+  <label>Отделение* <select name="department_id"><option value="">—</option>{{ opt(departments, f.department_id, 'name') }}</select></label>
+  <label>Кабинет <select name="room_id"><option value="">—</option>{{ opt(rooms, f.room_id, 'room_number') }}</select></label>
+  <label><span><input type="checkbox" name="is_chief" value="1"{% if f.is_chief %} checked{% endif %}> Главный врач</span></label>
+  <label>Учётная запись <select name="user_id"><option value="">—</option>{{ opt(users, f.user_id, 'login') }}</select></label>
+  <div><button class="btn primary" type="submit">Сохранить</button>
+    <a class="btn" href="{{ url_for('schedule.doctors') }}">Отмена</a>
+</div>
+</form>
+{% endblock %}

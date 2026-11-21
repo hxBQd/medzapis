@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Справочники{% endblock %}
+{% macro inp(f, r, form) -%}
+  {%- if f == 'department_id' -%}
+    <select name="department_id" form="{{ form }}">{% for d in departments if d.is_active or (r and d.id == r.department_id) %}<option value="{{ d.id }}"{% if r and d.id == r.department_id %} selected{% endif %}>{{ d.name }}</option>{% endfor %}</select>
+  {%- elif f == 'category' -%}
+    <select name="category" form="{{ form }}">{% for c in categories %}<option{% if r and c == r.category %} selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+  {%- else -%}
+    <input name="{{ f }}" value="{{ r[f] if r else '' }}" form="{{ form }}" required>
+  {%- endif -%}
+{%- endmacro %}
+{% block content %}
+<h1>Справочники</h1>
+<nav class="tabs">
+  {% for key, c in refs.items() %}<a href="{{ url_for('admin.refs', name=key) }}"{% if key == name %} class="active"{% endif %}>{{ c.title }}</a>{% endfor %}
+  <a href="{{ url_for('admin.refs', name='diagnoses') }}"{% if name == 'diagnoses' %} class="active"{% endif %}>Диагнозы МКБ-10</a>
+</nav>
+{% if name == 'diagnoses' %}
+<form method="get"><input name="q" value="{{ q }}" placeholder="Код или название"><button>Найти</button></form>
+<table><tr><th>Код</th><th>Название</th><th>Уровень</th></tr>
+{% for r in rows %}<tr><td>{{ r.code }}</td><td>{{ r.name }}</td><td>{{ r.level }}</td></tr>{% endfor %}</table>
+{% else %}
+<form id="add" method="post" action="{{ url_for('admin.refs', name=name) }}"></form>
+<table>
+  <tr>{% for f in cfg.fields %}<th>{{ labels[f] }}</th>{% endfor %}<th>Статус</th><th></th></tr>
+  <tr>{% for f in cfg.fields %}<td>{{ inp(f, none, 'add') }}</td>{% endfor %}<td></td><td><button form="add">Добавить</button></td></tr>
+  {% for r in rows %}
+  <tr{% if not r.is_active %} class="off"{% endif %}>
+    <form id="e{{ r.id }}" method="post" action="{{ url_for('admin.ref_edit', name=name, rid=r.id) }}"></form>
+    <form id="a{{ r.id }}" method="post" action="{{ url_for('admin.ref_active', name=name, rid=r.id) }}"><input type="hidden" name="active" value="{{ 0 if r.is_active else 1 }}"></form>
+    {% for f in cfg.fields %}<td>{{ inp(f, r, 'e' ~ r.id) }}</td>{% endfor %}
+    <td>{{ 'действует' if r.is_active else 'недействующая' }}</td>
+    <td><button form="e{{ r.id }}">Сохранить</button> <button form="a{{ r.id }}">{{ 'Сделать недействующей' if r.is_active else 'Вернуть в действие' }}</button></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}
