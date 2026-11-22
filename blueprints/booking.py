@@ -1,7 +1,8 @@
 """S02, S03, S05: поиск свободного времени, оформление записи, талон на приём."""
 
+import calendar
 import sqlite3
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from flask import Blueprint, abort, g, redirect, render_template, request, url_for
 
@@ -38,6 +39,20 @@ def stamp(moment):
     return moment.strftime("%Y-%m-%d %H:%M:%S")
 
 
+def horizon_last(day):
+    """Последний день, на который можно записаться, если сегодня `day`: та же дата через календарный месяц
+    (если в следующем месяце такого числа нет - его последний день: 31.01 -> 28.02). Сегодняшний день входит в горизонт,
+    следующий за последним днём уже недоступен. Единая граница для поиска, записи и переноса; seed.sql считает её так же
+    (блок «1.5» - seed_wd), совпадение закреплено тестом tests/test_horizon.py."""
+    year, month = day.year + day.month // 12, day.month % 12 + 1
+    return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
+
+
+def beyond_horizon(start_at, now=None):
+    """True, если интервал начинается позже последнего разрешённого дня горизонта записи."""
+    return start_at[:10] > horizon_last((now or now_dt()).date()).isoformat()
+
+
 def parse_date(value):
     for fmt in ("%Y-%m-%d", "%d.%m.%Y"):
         try:
@@ -67,12 +82,18 @@ def hhmm(value):
 def search():
     """S02: свободные интервалы по специальности, врачу, отделению и периоду (до 50, по возрастанию)."""
     db, today = get_db(), now_dt().date()
+    last = horizon_last(today)
     d_from = parse_date(request.args.get("date_from")) or today
-    d_to = parse_date(request.args.get("date_to")) or d_from + timedelta(days=14)
+    d_to = parse_date(request.args.get("date_to")) or last  # по умолчанию - до конца горизонта записи
     slots = []
     if d_to < d_from:
         flash_msg("M06")
+    elif d_from > last:
+        flash_msg("M51", дата=rudate(last.isoformat()))
     else:
+        if d_to > last:  # запись дальше границы горизонта невозможна: период обрезается по ней
+            d_to = last
+            flash_msg("M51", дата=rudate(last.isoformat()))
         sql = (
             SLOT_SQL
             + "WHERE s.state = 'свободен' AND s.start_at > ? AND s.start_at >= ? AND s.start_at < ?"
@@ -126,6 +147,8 @@ def book(slot_id, patient):
             ).fetchone()
             if slot["start_at"] <= stamp(now_dt()):
                 return None, "M11"
+            if beyond_horizon(slot["start_at"]):
+                return None, "M51"
             busy = con.execute(
                 "SELECT 1 FROM appointments WHERE slot_id = ? AND status IN (?, ?, ?, ?)",
                 (slot_id, *BUSY),
@@ -174,10 +197,15 @@ def new(slot_id):
     problem = (
         "M11"
         if slot["start_at"] <= stamp(now_dt())
-        else "M12" if slot["state"] != "свободен" else None
+        else (
+            "M51"
+            if beyond_horizon(slot["start_at"])
+            else "M12" if slot["state"] != "свободен" else None
+        )
     )
+    last = rudate(horizon_last(now_dt().date()).isoformat())
     if problem:
-        flash_msg(problem)
+        flash_msg(problem, дата=last)
     elif request.method == "POST":
         card = request.form.get("card_number", "").strip()
         if not own:
@@ -203,7 +231,7 @@ def new(slot_id):
                     кабинет=slot["room"],
                 )
                 return redirect(url_for("booking.ticket", appt_id=appt_id))
-            flash_msg(problem)
+            flash_msg(problem, дата=last)
     return render_template(
         "s03_confirm.html",
         slot=slot,

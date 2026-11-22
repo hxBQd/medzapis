@@ -122,9 +122,9 @@ def test_slots_do_not_cross_lunch_boundary(app):
 
 
 def test_original_doctors_use_both_rooms_in_slots(app):
-    """У врачей 1-6 в интервалах реально используются оба кабинета (основной и второй)."""
+    """У всех 20 врачей в интервалах реально используются оба кабинета (основной и второй)."""
     rooms_per_doctor = dict(
         (r[0], r[1])
         for r in q(app, "SELECT doctor_id, count(DISTINCT room_id) FROM schedule_slots GROUP BY doctor_id")
     )
-    assert rooms_per_doctor == {1: 2, 2: 2, 3: 2, 4: 2, 5: 2, 6: 2}
+    assert rooms_per_doctor == {i: 2 for i in range(1, 21)}

@@ -207,6 +207,41 @@ DEFAULTS = dict(
 )
 
 
+LUNCH_LINE = 13 * 60  # граница правила второго кабинета: начало интервала до 13:00 - основной кабинет, с 13:00 - второй
+
+
+class RoomClash(Exception):
+    """Кабинет интервала в это время занят интервалом другого врача (защита от пересечений, C11)."""
+
+    def __init__(self, room, start_at, doctor):
+        super().__init__(room, start_at, doctor)
+        self.room, self.start_at, self.doctor = room, start_at, doctor
+
+
+def room_pair(con, doctor_id):
+    """(основной кабинет, второй кабинет) врача по правилу второго кабинета: второй - следующий по номеру кабинет того же отделения
+    по кругу (у последнего - первый); как в seed.sql (LEAD/FIRST_VALUE). None - у врача не указан кабинет."""
+    main = con.execute("SELECT room_id FROM doctors WHERE id = ?", (doctor_id,)).fetchone()["room_id"]
+    if main is None:
+        return None
+    ids = [
+        r["id"]
+        for r in con.execute(
+            "SELECT id FROM rooms WHERE department_id = (SELECT department_id FROM rooms WHERE id = ?) ORDER BY room_number",
+            (main,),
+        )
+    ]
+    return main, ids[(ids.index(main) + 1) % len(ids)]
+
+
+def split_parts(parts, line=LUNCH_LINE):
+    """Разбить рабочие отрезки (минуты) по границе 13:00: интервал не должен её пересекать."""
+    out = []
+    for a, b in parts:
+        out += [(a, line), (line, b)] if a < line < b else [(a, b)]
+    return [(a, b) for a, b in out if b > a]
+
+
 def affected_appointments(doctor_id, d1, d2):
     lo, hi = bounds(d1, d2)
     return (
@@ -308,49 +343,38 @@ def generate():
         or (lunch[0] and l2 <= l1)
     ):
         return render_manage(form, fail("M38"))
-    room = (
-        get_db()
-        .execute("SELECT room_id FROM doctors WHERE id = ?", (doc,))
-        .fetchone()["room_id"]
-    )
-    if room is None:
+    rooms = room_pair(get_db(), doc)
+    if rooms is None:
         return render_manage(
             form, fail("M05", поля="Кабинет врача (укажите его в справочнике врачей)")
         )
-    parts = (
+    parts = split_parts(
         [(start, min(end, l1)), (max(start, l2), end)] if lunch[0] else [(start, end)]
     )
     n = k = 0
-    with transaction() as con:
-        lo, hi = bounds(d1, d2)
-        old = con.execute(
-            "SELECT start_at, end_at FROM schedule_slots WHERE doctor_id = ? AND start_at >= ? AND start_at < ?",
-            (doc, lo, hi),
-        ).fetchall()
-        for i in range((d2 - d1).days + 1):
-            day = d1 + timedelta(days=i)
-            if f.get("skip_weekends") and day.weekday() >= 5:
-                continue
-            for a, b in parts:
-                for t in range(a, b - dur + 1, dur):
-                    s, e = stamp(day, t), stamp(day, t + dur)
-                    if any(o["start_at"] < e and o["end_at"] > s for o in old):
-                        k += 1
-                    else:
-                        con.execute(
-                            "INSERT INTO schedule_slots (doctor_id, room_id, start_at, end_at, state)"
-                            " VALUES (?, ?, ?, ?, 'свободен')",
-                            (doc, room, s, e),
-                        )
-                        n += 1
-        log_op(
-            g.user["id"],
-            "операция",
-            "расписание",
-            "doctors",
-            doc,
-            f"Формирование расписания {d1:%Y-%m-%d} - {d2:%Y-%m-%d}: создано интервалов {n}, уже существовало {k}",
-            con,
+    try:
+        with transaction() as con:
+            n, k = create_slots(con, doc, rooms, parts, d1, d2, dur, bool(f.get("skip_weekends")))
+            log_op(
+                g.user["id"],
+                "операция",
+                "расписание",
+                "doctors",
+                doc,
+                f"Формирование расписания {d1:%Y-%m-%d} - {d2:%Y-%m-%d}: создано интервалов {n}, уже существовало {k}",
+                con,
+            )
+    except RoomClash as clash:
+        return render_manage(
+            form,
+            fail(
+                "M52",
+                409,
+                кабинет=clash.room,
+                дата=rudate(clash.start_at),
+                время=clash.start_at[11:16],
+                врач=clash.doctor,
+            ),
         )
     flash_msg("M37", n=n, k=k)
     return redirect(
@@ -361,6 +385,46 @@ def generate():
             date_to=f"{d2:%Y-%m-%d}",
         )
     )
+
+
+def create_slots(con, doc, rooms, parts, d1, d2, dur, skip_weekends):
+    """Создать интервалы врача по отрезкам рабочего времени. Кабинет - по правилу второго кабинета (начало до 13:00 - основной,
+    с 13:00 - второй). Уже существующие интервалы врача пропускаются. Если кабинет в это время занят интервалом другого врача
+    (кроме «недоступен»), вся операция отменяется (RoomClash). -> (создано, уже существовало)."""
+    main, second = rooms
+    n = k = 0
+    lo, hi = bounds(d1, d2)
+    old = con.execute(
+        "SELECT start_at, end_at FROM schedule_slots WHERE doctor_id = ? AND start_at >= ? AND start_at < ?",
+        (doc, lo, hi),
+    ).fetchall()
+    for i in range((d2 - d1).days + 1):
+        day = d1 + timedelta(days=i)
+        if skip_weekends and day.weekday() >= 5:
+            continue
+        for a, b in parts:
+            for t in range(a, b - dur + 1, dur):
+                s, e = stamp(day, t), stamp(day, t + dur)
+                if any(o["start_at"] < e and o["end_at"] > s for o in old):
+                    k += 1
+                    continue
+                room = main if t < LUNCH_LINE else second
+                clash = con.execute(
+                    "SELECT o.start_at, r.room_number, d.last_name || ' ' || substr(d.first_name, 1, 1) || '.' AS doctor"
+                    " FROM schedule_slots o JOIN doctors d ON d.id = o.doctor_id JOIN rooms r ON r.id = o.room_id"
+                    " WHERE o.room_id = ? AND o.state <> 'недоступен' AND o.start_at < ? AND o.end_at > ?"
+                    " ORDER BY o.start_at LIMIT 1",
+                    (room, e, s),
+                ).fetchone()
+                if clash:
+                    raise RoomClash(clash["room_number"], s, clash["doctor"])
+                con.execute(
+                    "INSERT INTO schedule_slots (doctor_id, room_id, start_at, end_at, state)"
+                    " VALUES (?, ?, ?, ?, 'свободен')",
+                    (doc, room, s, e),
+                )
+                n += 1
+    return n, k
 
 
 @bp.route("/absence", methods=["POST"])

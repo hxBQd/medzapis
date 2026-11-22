@@ -53,7 +53,6 @@ def test_unique_fio_and_one_chief(app):
 
 def test_new_doctors_have_no_chief_flag_or_activity(app):
     assert q(app, "SELECT COUNT(*) FROM doctors WHERE id > 6 AND is_chief = 1")[0][0] == 0
-    assert q(app, "SELECT COUNT(*) FROM schedule_slots WHERE doctor_id > 6")[0][0] == 0
     assert q(app, "SELECT COUNT(*) FROM appointments a JOIN schedule_slots s ON s.id = a.slot_id WHERE s.doctor_id > 6")[0][0] == 0
 
 

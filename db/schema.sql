@@ -232,6 +232,32 @@ CREATE TABLE examination_results (
 CREATE UNIQUE INDEX ux_appointments_busy_slot ON appointments (slot_id)
     WHERE status IN ('активна', 'явился', 'неявка', 'состоялась');
 
+-- C11: один кабинет - один приём в одно время. Интервалы разных врачей (и одного врача) в одном кабинете не пересекаются по времени;
+-- интервалы «недоступен» (отпуск, перерыв) кабинет не занимают. Индекс ускоряет проверку триггеров.
+CREATE INDEX ix_schedule_slots_room_time ON schedule_slots (room_id, start_at);
+
+CREATE TRIGGER trg_schedule_slots_room_insert
+BEFORE INSERT ON schedule_slots
+WHEN NEW.state <> 'недоступен' AND EXISTS (
+    SELECT 1 FROM schedule_slots o
+    WHERE o.room_id = NEW.room_id AND o.state <> 'недоступен'
+      AND o.start_at < NEW.end_at AND o.end_at > NEW.start_at
+)
+BEGIN
+    SELECT RAISE(ABORT, 'schedule_slots: кабинет в это время занят другим интервалом');
+END;
+
+CREATE TRIGGER trg_schedule_slots_room_update
+BEFORE UPDATE OF doctor_id, room_id, start_at, end_at, state ON schedule_slots
+WHEN NEW.state <> 'недоступен' AND EXISTS (
+    SELECT 1 FROM schedule_slots o
+    WHERE o.id <> NEW.id AND o.room_id = NEW.room_id AND o.state <> 'недоступен'
+      AND o.start_at < NEW.end_at AND o.end_at > NEW.start_at
+)
+BEGIN
+    SELECT RAISE(ABORT, 'schedule_slots: кабинет в это время занят другим интервалом');
+END;
+
 -- C10: журнал операций не изменяется и не удаляется
 CREATE TRIGGER trg_operation_logs_no_update
 BEFORE UPDATE ON operation_logs

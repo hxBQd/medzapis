@@ -133,7 +133,7 @@ def test_search_period_and_empty(client, login, clock):
         client.get("/booking/search?date_from=2026-11-12&date_to=2026-11-10")
     )
     assert text("M10") in page(
-        client.get("/booking/search?date_from=2030-01-01&date_to=2030-01-02")
+        client.get("/booking/search?date_from=2026-11-14&date_to=2026-11-15")
     )
 
 

@@ -88,6 +88,8 @@ def reschedule(appt_id, new_slot_id, reason):
                 problem = "M20"
             elif problem is None and new["start_at"] <= now:
                 problem = "M11"
+            elif problem is None and booking.beyond_horizon(new["start_at"]):
+                problem = "M51"
             elif problem is None and (
                 new["id"] == appt["slot_id"]
                 or new["state"] != "свободен"
@@ -98,7 +100,8 @@ def reschedule(appt_id, new_slot_id, reason):
             ):
                 problem = "M12"
             if problem:
-                return None, (problem, {"статус": appt["status"]})
+                last = rudate(booking.horizon_last(booking.now_dt().date()).isoformat())
+                return None, (problem, {"статус": appt["status"], "дата": last})
             con.execute(
                 "UPDATE appointments SET status = 'перенесена', change_reason = ? WHERE id = ?",
                 (reason or None, appt_id),

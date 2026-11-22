@@ -162,9 +162,16 @@ def test_generate_with_lunch_and_idempotent(client, login, row):
         :
     ] == ("2027-01-11 09:00:00", "2027-01-11 17:00:00")
     assert (
-        count(row, f"SELECT count(*) FROM schedule_slots WHERE {day} AND room_id = 8")
-        == 21
-    )  # кабинет врача из справочника
+        count(row, f"SELECT count(*) FROM schedule_slots WHERE {day} AND room_id = 8 AND start_at < '2027-01-11 13:00'")
+        == 12
+    )  # до 13:00 - основной кабинет врача (302)
+    assert (
+        count(
+            row,
+            f"SELECT count(*) FROM schedule_slots s JOIN rooms r ON r.id = s.room_id WHERE {day} AND r.room_number = '303' AND start_at >= '2027-01-11 14:00'",
+        )
+        == 9
+    )  # после обеда - второй кабинет (303), правило 1.4
     resp = client.post("/schedule/generate", data=GEN, follow_redirects=True)
     assert text("M37", n=0, k=21) in page(resp)
     assert count(row, f"SELECT count(*) FROM schedule_slots WHERE {day}") == 21

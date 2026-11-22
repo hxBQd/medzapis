@@ -341,6 +341,6 @@ def test_bad_input(client, login, sql, appt, clock):
         client.post("/booking/9999/cancel", data={"confirm": "yes"}).status_code == 404
     )
     assert text("M05", поля="Новый интервал") in page(
-        post(client, a, "reschedule", slot_id="9999", confirm="yes")
+        post(client, a, "reschedule", slot_id="99999999", confirm="yes")
     )
     assert status(sql, a) == "активна"

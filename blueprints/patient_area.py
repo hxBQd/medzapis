@@ -250,7 +250,10 @@ def move(appt_id):
         (
             appt["doctor_id"],
             stamp(now),
-            stamp(now + timedelta(days=MOVE_DAYS)),
+            min(
+                stamp(now + timedelta(days=MOVE_DAYS)),
+                f"{booking.horizon_last(now.date()) + timedelta(days=1):%Y-%m-%d} 00:00:00",
+            ),  # не дальше границы горизонта записи (месяц от сегодня)
             MOVE_LIMIT,
         ),
     ).fetchall()

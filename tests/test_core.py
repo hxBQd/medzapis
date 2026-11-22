@@ -180,5 +180,5 @@ def test_foreign_keys_on_and_log_op(app):
 def test_messages_verbatim_from_scope():
     scope = (ROOT / "scope_mvp.md").read_text(encoding="utf-8")
     table = dict(re.findall(r"^\| (M\d\d) \| [^|]+ \| ([^|]+) \|", scope, re.M))
-    assert len(table) == len(MESSAGES) == 50
+    assert len(table) == len(MESSAGES) == 52
     assert all(MESSAGES[c][1] == t.strip() for c, t in table.items())
