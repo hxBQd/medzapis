@@ -75,9 +75,11 @@ def test_doctor_room_belongs_to_doctor_department(app):
     assert rows == []
 
 
-def test_slot_rooms_match_doctor_rooms_and_fk_ok(app):
+def test_slot_rooms_follow_room_rule_and_fk_ok(app):
+    """Кабинет интервала: до 13:00 - основной кабинет врача, с 13:00 - второй (правило 1.4, см. tests/test_seed_rooms.py)."""
     assert q(
         app,
-        "SELECT count(*) FROM schedule_slots s JOIN doctors d ON d.id = s.doctor_id WHERE s.room_id IS NOT d.room_id",
+        "SELECT count(*) FROM schedule_slots s JOIN doctors d ON d.id = s.doctor_id"
+        " WHERE substr(s.start_at, 12, 5) < '13:00' AND s.room_id IS NOT d.room_id",
     )[0][0] == 0
     assert q(app, "PRAGMA foreign_key_check") == []

@@ -1,4 +1,4 @@
-"""1.3: состав врачей начального набора (20 врачей, все 16 специальностей, у каждого своя учётная запись, у новых нет кабинета и записей)."""
+"""1.3: состав врачей начального набора (20 врачей, все 16 специальностей, у каждого своя учётная запись, у новых нет интервалов и записей; кабинеты - 1.4)."""
 
 import db as dbmod
 from tests.test_seed_refs import STRUCTURE, q
@@ -51,8 +51,8 @@ def test_unique_fio_and_one_chief(app):
     assert q(app, "SELECT COUNT(*) FROM doctors WHERE is_chief = 1")[0][0] == 1
 
 
-def test_new_doctors_have_no_room_or_activity(app):
-    assert q(app, "SELECT COUNT(*) FROM doctors WHERE id > 6 AND (room_id IS NOT NULL OR is_chief = 1)")[0][0] == 0
+def test_new_doctors_have_no_chief_flag_or_activity(app):
+    assert q(app, "SELECT COUNT(*) FROM doctors WHERE id > 6 AND is_chief = 1")[0][0] == 0
     assert q(app, "SELECT COUNT(*) FROM schedule_slots WHERE doctor_id > 6")[0][0] == 0
     assert q(app, "SELECT COUNT(*) FROM appointments a JOIN schedule_slots s ON s.id = a.slot_id WHERE s.doctor_id > 6")[0][0] == 0
 
