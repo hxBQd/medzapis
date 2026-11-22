@@ -180,9 +180,24 @@ INSERT INTO users (id, login, password_hash, password_salt, full_name, role_id, 
     (8, 'dr_lebedeva', 'pbkdf2:sha256:1000000$gCDth0K1z7J24TII$dc9dc2480da064204e473fbbc73fe1988779b2b343e10b6201b4b40299c07f7c', 'gCDth0K1z7J24TII', NULL, 3, 'активна', 0),
     (9, 'patient_sidorov', 'pbkdf2:sha256:1000000$ko8K0T79W7VJCuHu$8eed72b9a46d870c88df126da108e959b398dc7b646309f6d29674a41d41f430', 'ko8K0T79W7VJCuHu', NULL, 4, 'активна', 0),
     (10, 'patient_kuznetsova', 'pbkdf2:sha256:1000000$hv5wV9snk52eddFL$d00666e54739e4c36e8c04eb7d6f73c60666de20528c579025fb2638b82b361b', 'hv5wV9snk52eddFL', NULL, 4, 'активна', 0),
-    (11, 'patient_morozov', 'pbkdf2:sha256:1000000$KgmqdCyW7OwXWzv9$71bd70a780c9c5b574690e5ec1309d1656029c0d4905ac8a66262c28a6a150c8', 'KgmqdCyW7OwXWzv9', NULL, 4, 'активна', 0);
+    (11, 'patient_morozov', 'pbkdf2:sha256:1000000$KgmqdCyW7OwXWzv9$71bd70a780c9c5b574690e5ec1309d1656029c0d4905ac8a66262c28a6a150c8', 'KgmqdCyW7OwXWzv9', NULL, 4, 'активна', 0),
+    -- 1.3 (доп.): учётные записи врачей 7-20 (роль «врач»), id 12-25 следом за пациентами; пароли - в seed_accounts.md
+    (12, 'dr_krylova', 'pbkdf2:sha256:1000000$t3XFflLWji8FH0k4$e9d9c2b8be6d910564d9d9f3b2ea757765fc91b02dd13d1f89815264f7d1b8a7', 't3XFflLWji8FH0k4', NULL, 3, 'активна', 0),
+    (13, 'dr_alekseeva', 'pbkdf2:sha256:1000000$I5cSq2hWP1KSCjpQ$fed150e08c6b1268cec2cbbee6d5a76dd53615567c7df82fe539cf2db8750619', 'I5cSq2hWP1KSCjpQ', NULL, 3, 'активна', 0),
+    (14, 'dr_nikitin', 'pbkdf2:sha256:1000000$lpr8mnj5L0Igcfog$6e4cba12682edf11e6238a138852aa18aa259d71ab6f3f5451d584e4f8d63de3', 'lpr8mnj5L0Igcfog', NULL, 3, 'активна', 0),
+    (15, 'dr_solovyova', 'pbkdf2:sha256:1000000$Gc2sti9MxOnNnavy$198b59f312c98510525c6772a3dbdd5326861575b0b631cd0bd1c38df525afe9', 'Gc2sti9MxOnNnavy', NULL, 3, 'активна', 0),
+    (16, 'dr_tikhonova', 'pbkdf2:sha256:1000000$yzw4SKbOqHZyYxFW$9fbcde559b3c7b846e54d4e93aa050dacaf15261d5f66671ef59ead35dee96cf', 'yzw4SKbOqHZyYxFW', NULL, 3, 'активна', 0),
+    (17, 'dr_gromov', 'pbkdf2:sha256:1000000$2C6n5hmwo140ke1V$42b5d3ccbe1c26d4c86a9bd88afdbc4d46ffaf0bc61e723f812fb075a5935360', '2C6n5hmwo140ke1V', NULL, 3, 'активна', 0),
+    (18, 'dr_kravtsov', 'pbkdf2:sha256:1000000$L90I7zzG3QiqgCK3$2ed4641260e0124c0922130263244397ee7c59a390b9d853cba20b53c276085b', 'L90I7zzG3QiqgCK3', NULL, 3, 'активна', 0),
+    (19, 'dr_belyaev', 'pbkdf2:sha256:1000000$c5WKf4TwFDWMbKkw$08b91aab5fd6b8a93bfd46e99cfd1072ca71ca2a35ae364fd2da1a4ce89c7810', 'c5WKf4TwFDWMbKkw', NULL, 3, 'активна', 0),
+    (20, 'dr_kovaleva', 'pbkdf2:sha256:1000000$zfcLODBGyVL3lcVZ$5d0d005327e26400f5a429945cbc7084d6b063e8157d55e6ba1ae7ab734e9ac1', 'zfcLODBGyVL3lcVZ', NULL, 3, 'активна', 0),
+    (21, 'dr_yakovlev', 'pbkdf2:sha256:1000000$Wgqh0RK0KanXlaOo$d0e2f5a27f4afb747a2ef566444813d508b35b912dd9734b7566ba415275cf70', 'Wgqh0RK0KanXlaOo', NULL, 3, 'активна', 0),
+    (22, 'dr_zaitsev', 'pbkdf2:sha256:1000000$cgY9pMPhJmAvS23C$b750d1c0e4fee2898f52ba0f8607c5ac04ceb75b9949eff8d8460237c035a1b9', 'cgY9pMPhJmAvS23C', NULL, 3, 'активна', 0),
+    (23, 'dr_melnikova', 'pbkdf2:sha256:1000000$gljvwgE8IezlDLfi$5ce594ef1bb4ce274354b2164c973fb7c1768b797227da63c54818db49db9468', 'gljvwgE8IezlDLfi', NULL, 3, 'активна', 0),
+    (24, 'dr_frolova', 'pbkdf2:sha256:1000000$yIw1I0F27z2MUsLA$6488d09e5e50a1d608be31a67d4121fae4b30d1121b72a74fcc12619cb99da43', 'yIw1I0F27z2MUsLA', NULL, 3, 'активна', 0),
+    (25, 'dr_lapteva', 'pbkdf2:sha256:1000000$lkmYw0LchnNBY9tK$26ad882d068a11d9caee34fda4168c6c4bec6c862063a2b8350fbb9b13b01679', 'lkmYw0LchnNBY9tK', NULL, 3, 'активна', 0);
 
--- 1.2: врач 4 (кардиолог) - в терапевтическом отделении, врач 6 - травматолог-ортопед (специальность «Офтальмолог» выведена из справочника); полный состав врачей - 1.3.
+-- 1.2: врач 4 (кардиолог) - в терапевтическом отделении, врач 6 - травматолог-ортопед (специальность «Офтальмолог» выведена из справочника); полный состав врачей - 1.3 (ниже, id 7-20).
 INSERT INTO doctors (id, last_name, first_name, middle_name, specialty_id, department_id, room_id, is_chief, user_id) VALUES
     (1, 'Иванова', 'Анна', 'Сергеевна', 1, 1, 1, 1, 3),
     (2, 'Петров', 'Игорь', 'Николаевич', 1, 1, 2, 0, 4),
@@ -190,6 +205,25 @@ INSERT INTO doctors (id, last_name, first_name, middle_name, specialty_id, depar
     (4, 'Козлова', 'Мария', 'Андреевна', 3, 1, 7, 0, 6),
     (5, 'Орлов', 'Дмитрий', 'Павлович', 4, 3, 8, 0, 7),
     (6, 'Лебедева', 'Елена', 'Игоревна', 5, 2, 5, 0, 8);
+
+-- 1.3: врачи 7-20 (всего 20 = 12/5/3 по группам нагрузки 60/25/15%): покрыты все 16 специальностей.
+-- С учётными записями dr_* (users 12-25, роль «врач»; в начале блока users) и без кабинетов (room_id NULL - кабинеты 1.4);
+-- слотов и приёмов у них пока нет.
+INSERT INTO doctors (id, last_name, first_name, middle_name, specialty_id, department_id, room_id, is_chief, user_id) VALUES
+    (7, 'Крылова', 'Галина', 'Петровна', 1, 1, NULL, 0, 12),
+    (8, 'Алексеева', 'Татьяна', 'Романовна', 3, 1, NULL, 0, 13),
+    (9, 'Никитин', 'Андрей', 'Сергеевич', 8, 1, NULL, 0, 14),
+    (10, 'Соловьёва', 'Ирина', 'Павловна', 9, 1, NULL, 0, 15),
+    (11, 'Тихонова', 'Валентина', 'Олеговна', 10, 1, NULL, 0, 16),
+    (12, 'Громов', 'Виктор', 'Алексеевич', 2, 2, NULL, 0, 17),
+    (13, 'Кравцов', 'Денис', 'Игоревич', 11, 2, NULL, 0, 18),
+    (14, 'Беляев', 'Станислав', 'Михайлович', 12, 2, NULL, 0, 19),
+    (15, 'Ковалёва', 'Наталья', 'Борисовна', 6, 3, NULL, 0, 20),
+    (16, 'Яковлев', 'Павел', 'Георгиевич', 7, 3, NULL, 0, 21),
+    (17, 'Зайцев', 'Игорь', 'Леонидович', 13, 4, NULL, 0, 22),
+    (18, 'Мельникова', 'Оксана', 'Васильевна', 14, 4, NULL, 0, 23),
+    (19, 'Фролова', 'Екатерина', 'Дмитриевна', 15, 5, NULL, 0, 24),
+    (20, 'Лаптева', 'Дарья', 'Сергеевна', 16, 5, NULL, 0, 25);
 
 INSERT INTO patients (id, card_number, last_name, first_name, middle_name, birth_date, phone, email, policy_number, user_id, registered_at) VALUES
     (1, '000101', 'Сидоров', 'Алексей', 'Иванович', '1985-03-14', '+7 900 111-22-33', 'sidorov@example.com', '1234567890123456', 9, datetime((SELECT today FROM seed_ctx) || ' 09:00:00', '-69 days')),

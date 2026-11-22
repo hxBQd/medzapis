@@ -1,4 +1,5 @@
 */venv
+/temp
 */temp
 */__pycache__
 */.pytest_cache
