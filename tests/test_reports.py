@@ -54,7 +54,7 @@ def test_visits_by_doctors_seed_numbers(client, login):
         "Петров": ("Терапевтическое отделение", "1"),
         "Смирнов": ("Хирургическое отделение", "1"),
         "Лебедева": ("Хирургическое отделение", "1"),
-        "Козлова": ("Консультативное отделение", "1"),
+        "Козлова": ("Терапевтическое отделение", "1"),
     }
     assert rows[-1] == ["Всего", "", "6"]
 
@@ -62,8 +62,7 @@ def test_visits_by_doctors_seed_numbers(client, login):
 def test_visits_by_departments_and_filters(client, login):
     rows = cells(get(client, login, "admin", f"/reports/visits?{NOV}&group=dept"))
     assert rows[1:] == [
-        ["Консультативное отделение", "1"],
-        ["Терапевтическое отделение", "3"],
+        ["Терапевтическое отделение", "4"],
         ["Хирургическое отделение", "2"],
         ["Всего", "6"],
     ]

@@ -102,7 +102,7 @@ def test_search_only_free_slots(client, login, q, clock):
     [
         ("specialty_id", "d.specialty_id", "Хирург"),
         ("doctor_id", "d.id", None),
-        ("department_id", "d.department_id", "Консультативное"),
+        ("department_id", "d.department_id", "Неврологическое"),
     ],
 )
 def test_search_filters(client, login, q, clock, param, column, expected):

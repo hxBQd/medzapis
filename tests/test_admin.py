@@ -204,7 +204,7 @@ def test_role_rights(adm, app, row):
 @pytest.mark.parametrize(
     "name,form",
     [
-        ("specialties", {"name": "Эндокринолог"}),
+        ("specialties", {"name": "Офтальмолог"}),  # вне перечня 1.2 - новая специальность
         ("departments", {"name": "Диагностическое"}),
         ("rooms", {"room_number": "401", "department_id": "1"}),
         ("service_types", {"name": "ЭКГ с нагрузкой", "category": "исследование"}),
