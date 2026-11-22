@@ -29,3 +29,10 @@
 | patient_sidorov | S1dorov-2026 | пациент | Сидоров Алексей Иванович |
 | patient_kuznetsova | Kuzn3tsova-2026 | пациент | Кузнецова Ольга Петровна |
 | patient_morozov | M0rozov-2026 | пациент | Морозов Никита Александрович |
+| patient_popova | Pop0va-2026 | пациент | Попова Наталья Викторовна |
+| patient_vasilyev | Vas1lyev-2026 | пациент | Васильев Сергей Дмитриевич |
+| patient_fedorova | F3dorova-2026 | пациент | Фёдорова Ирина Олеговна |
+| patient_grigoryev | Grig0ryev-2026 | пациент | Григорьев Павел Андреевич |
+| patient_zakharova | Zakh4rova-2026 | пациент | Захарова Людмила Ивановна |
+| patient_nikolaev | N1kolaev-2026 | пациент | Николаев Артём Игоревич |
+| patient_belova | B3lova-2026 | пациент | Белова Екатерина Сергеевна |

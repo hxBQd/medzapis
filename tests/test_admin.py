@@ -81,7 +81,7 @@ def test_create_user_validation(adm, row):
     assert text("M43") in page(create(adm, password="short"))
     assert text("M44") in page(create(adm, login="REGISTRAR"))
     assert text("M05", поля="Роль") in page(create(adm, role_id="99"))
-    assert row("SELECT count(*) AS n FROM users")["n"] == 25
+    assert row("SELECT count(*) AS n FROM users")["n"] == 32
 
 
 def free_doctor(app):

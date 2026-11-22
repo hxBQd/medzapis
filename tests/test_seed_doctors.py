@@ -19,7 +19,7 @@ def test_every_doctor_has_own_doctor_account(app):
                   "JOIN roles r ON r.id = u.role_id")
     assert len(rows) == 20 and len({r[1] for r in rows}) == 20
     assert all(r[1].startswith("dr_") and r[2] == "врач" and r[3] == "активна" for r in rows)
-    assert q(app, "SELECT COUNT(*) FROM users")[0][0] == 25
+    assert q(app, "SELECT COUNT(*) FROM users")[0][0] == 32
 
 
 def test_doctor_accounts_listed_and_can_login(app, passwords):

@@ -216,7 +216,15 @@ INSERT INTO users (id, login, password_hash, password_salt, full_name, role_id, 
     (22, 'dr_zaitsev', 'pbkdf2:sha256:1000000$cgY9pMPhJmAvS23C$b750d1c0e4fee2898f52ba0f8607c5ac04ceb75b9949eff8d8460237c035a1b9', 'cgY9pMPhJmAvS23C', NULL, 3, 'активна', 0),
     (23, 'dr_melnikova', 'pbkdf2:sha256:1000000$gljvwgE8IezlDLfi$5ce594ef1bb4ce274354b2164c973fb7c1768b797227da63c54818db49db9468', 'gljvwgE8IezlDLfi', NULL, 3, 'активна', 0),
     (24, 'dr_frolova', 'pbkdf2:sha256:1000000$yIw1I0F27z2MUsLA$6488d09e5e50a1d608be31a67d4121fae4b30d1121b72a74fcc12619cb99da43', 'yIw1I0F27z2MUsLA', NULL, 3, 'активна', 0),
-    (25, 'dr_lapteva', 'pbkdf2:sha256:1000000$lkmYw0LchnNBY9tK$26ad882d068a11d9caee34fda4168c6c4bec6c862063a2b8350fbb9b13b01679', 'lkmYw0LchnNBY9tK', NULL, 3, 'активна', 0);
+    (25, 'dr_lapteva', 'pbkdf2:sha256:1000000$lkmYw0LchnNBY9tK$26ad882d068a11d9caee34fda4168c6c4bec6c862063a2b8350fbb9b13b01679', 'lkmYw0LchnNBY9tK', NULL, 3, 'активна', 0),
+    -- 1.6: учётные записи пациентов 4-10 (роль «пациент»), id 26-32 следом за врачами; у каждого пациента своя запись, пароли - в seed_accounts.md
+    (26, 'patient_popova', 'pbkdf2:sha256:1000000$39rr5wDz1TZ1f9p1$1afdcf6bf610178a7460cc9e2c9127b080344351810fd48b2b4e2a8a30df4486', '39rr5wDz1TZ1f9p1', NULL, 4, 'активна', 0),
+    (27, 'patient_vasilyev', 'pbkdf2:sha256:1000000$C0y4O8CBr95y200R$417f5eb909cab0a776cd3629c64be11261948241101015c2b01244477a5e7b13', 'C0y4O8CBr95y200R', NULL, 4, 'активна', 0),
+    (28, 'patient_fedorova', 'pbkdf2:sha256:1000000$R5vE3O70HYadVmXx$cca8b75b1edd30e7452279e48919b3ace98bca768915fa5fdda181f1047a09c1', 'R5vE3O70HYadVmXx', NULL, 4, 'активна', 0),
+    (29, 'patient_grigoryev', 'pbkdf2:sha256:1000000$VZssAiAmfCSc1K3h$9d46d332c95c73354fc334961a7c7895af578154e1b9089028c133bb56888468', 'VZssAiAmfCSc1K3h', NULL, 4, 'активна', 0),
+    (30, 'patient_zakharova', 'pbkdf2:sha256:1000000$GVXs8cMFCwHHa290$b5230cfedb92be754117188bd426bc38d0ede93e5dd29273c0cb41e513440292', 'GVXs8cMFCwHHa290', NULL, 4, 'активна', 0),
+    (31, 'patient_nikolaev', 'pbkdf2:sha256:1000000$BdIfl4l9h0GQ3ij5$d44f0d4f5b635951fa265c8c3aff63270f9c6547cb72cd4844c18f38a9a4c14c', 'BdIfl4l9h0GQ3ij5', NULL, 4, 'активна', 0),
+    (32, 'patient_belova', 'pbkdf2:sha256:1000000$4WSGM5WKpJa4lala$f7b5bc14f21cdeb9702ad6f0057b036eafa11a9afcf8623108f8aa7ff28ada3e', '4WSGM5WKpJa4lala', NULL, 4, 'активна', 0);
 
 -- 1.2: врач 4 (кардиолог) - в терапевтическом отделении, врач 6 - травматолог-ортопед (специальность «Офтальмолог» выведена из справочника); полный состав врачей - 1.3 (ниже, id 7-20).
 INSERT INTO doctors (id, last_name, first_name, middle_name, specialty_id, department_id, room_id, is_chief, user_id) VALUES
@@ -259,13 +267,13 @@ PRAGMA foreign_keys = ON;
 BEGIN;
 
 INSERT INTO patients (id, card_number, last_name, first_name, middle_name, birth_date, phone, email, policy_number, user_id, registered_at) VALUES
-    (4, '000104', 'Попова', 'Наталья', 'Викторовна', '1978-05-21', '+7 900 444-55-66', 'popova@example.com', '4567890123456789', NULL, datetime((SELECT today FROM seed_ctx) || ' 10:00:00', '-60 days')),
-    (5, '000105', 'Васильев', 'Сергей', 'Дмитриевич', '1969-12-09', '+7 900 555-66-77', NULL, '5678901234567890', NULL, datetime((SELECT today FROM seed_ctx) || ' 10:00:00', '-60 days')),
-    (6, '000106', 'Фёдорова', 'Ирина', 'Олеговна', '1995-02-17', '+7 900 666-77-88', 'fedorova@example.com', '6789012345678901', NULL, datetime((SELECT today FROM seed_ctx) || ' 10:00:00', '-60 days')),
-    (7, '000107', 'Григорьев', 'Павел', 'Андреевич', '1988-08-30', '+7 900 777-88-99', NULL, '7890123456789012', NULL, datetime((SELECT today FROM seed_ctx) || ' 10:00:00', '-60 days')),
-    (8, '000108', 'Захарова', 'Людмила', 'Ивановна', '1954-01-12', '+7 900 888-99-00', NULL, '8901234567890123', NULL, datetime((SELECT today FROM seed_ctx) || ' 10:00:00', '-60 days')),
-    (9, '000109', 'Николаев', 'Артём', 'Игоревич', '2005-10-04', '+7 900 999-00-11', 'nikolaev@example.com', NULL, NULL, datetime((SELECT today FROM seed_ctx) || ' 10:00:00', '-60 days')),
-    (10, '000110', 'Белова', 'Екатерина', 'Сергеевна', '1983-06-18', '+7 901 000-11-22', NULL, '0123456789012345', NULL, datetime((SELECT today FROM seed_ctx) || ' 10:00:00', '-60 days'));
+    (4, '000104', 'Попова', 'Наталья', 'Викторовна', '1978-05-21', '+7 900 444-55-66', 'popova@example.com', '4567890123456789', 26, datetime((SELECT today FROM seed_ctx) || ' 10:00:00', '-60 days')),
+    (5, '000105', 'Васильев', 'Сергей', 'Дмитриевич', '1969-12-09', '+7 900 555-66-77', NULL, '5678901234567890', 27, datetime((SELECT today FROM seed_ctx) || ' 10:00:00', '-60 days')),
+    (6, '000106', 'Фёдорова', 'Ирина', 'Олеговна', '1995-02-17', '+7 900 666-77-88', 'fedorova@example.com', '6789012345678901', 28, datetime((SELECT today FROM seed_ctx) || ' 10:00:00', '-60 days')),
+    (7, '000107', 'Григорьев', 'Павел', 'Андреевич', '1988-08-30', '+7 900 777-88-99', NULL, '7890123456789012', 29, datetime((SELECT today FROM seed_ctx) || ' 10:00:00', '-60 days')),
+    (8, '000108', 'Захарова', 'Людмила', 'Ивановна', '1954-01-12', '+7 900 888-99-00', NULL, '8901234567890123', 30, datetime((SELECT today FROM seed_ctx) || ' 10:00:00', '-60 days')),
+    (9, '000109', 'Николаев', 'Артём', 'Игоревич', '2005-10-04', '+7 900 999-00-11', 'nikolaev@example.com', NULL, 31, datetime((SELECT today FROM seed_ctx) || ' 10:00:00', '-60 days')),
+    (10, '000110', 'Белова', 'Екатерина', 'Сергеевна', '1983-06-18', '+7 901 000-11-22', NULL, '0123456789012345', 32, datetime((SELECT today FROM seed_ctx) || ' 10:00:00', '-60 days'));
 
 -- 1.5: расписание приёма на весь горизонт записи (от текущего дня до месяца вперёд) для всех 20 врачей.
 --   * Единая граница горизонта: последний разрешённый день = опорная дата + 1 календарный месяц (если в следующем месяце такого числа нет -
