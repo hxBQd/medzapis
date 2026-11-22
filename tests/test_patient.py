@@ -178,19 +178,19 @@ def test_register_new_patient(client, login, sql, clock):
     resp = client.post("/patients/new", data=form, follow_redirects=True)
     last = sql("SELECT max(card_number) FROM patients")[0][0]
     assert (
-        last == "000111"
-        and text("M23", номер="000111") in page(resp)
+        last == "000501"
+        and text("M23", номер="000501") in page(resp)
         and "Орехов" in page(resp)
     )
     row = sql(
-        "SELECT birth_date, phone, registered_at, user_id FROM patients WHERE card_number = '000111'"
+        "SELECT birth_date, phone, registered_at, user_id FROM patients WHERE card_number = '000501'"
     )[0]
     assert tuple(row) == ("1990-04-03", "+7 900 000-00-01", "2026-11-09 08:00:00", None)
     log = sql(
         "SELECT user_id, event_kind, operation_type, object_name FROM operation_logs ORDER BY id DESC LIMIT 1"
     )[0]
     assert tuple(log) == (uid(sql, "registrar"), "операция", "регистрация", "patients")
-    assert "Орехов" in page(client.get("/patients?q=Орех")) and "000111" in page(
+    assert "Орехов" in page(client.get("/patients?q=Орех")) and "000501" in page(
         client.get("/patients?q=9999888877776666")
     )
     assert (
@@ -200,7 +200,7 @@ def test_register_new_patient(client, login, sql, clock):
                 data={**form, "last_name": "Орлов", "policy_number": ""},
                 follow_redirects=True,
             )
-        ).count("000112")
+        ).count("000502")
         >= 1
     )
 
@@ -229,7 +229,7 @@ def test_register_same_name_other_birth_date_is_new(client, login, sql, clock):
     resp = client.post(
         "/patients/new", data={**OLD, "birth_date": "15.03.1985"}, follow_redirects=True
     )
-    assert text("M23", номер="000111") in page(resp)
+    assert text("M23", номер="000501") in page(resp)
 
 
 @pytest.mark.parametrize(
