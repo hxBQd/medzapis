@@ -19,7 +19,7 @@ def test_every_doctor_has_own_doctor_account(app):
                   "JOIN roles r ON r.id = u.role_id")
     assert len(rows) == 20 and len({r[1] for r in rows}) == 20
     assert all(r[1].startswith("dr_") and r[2] == "врач" and r[3] == "активна" for r in rows)
-    assert q(app, "SELECT COUNT(*) FROM users")[0][0] == 422
+    assert q(app, "SELECT COUNT(*) FROM users")[0][0] == 622
 
 
 def test_doctor_accounts_listed_and_can_login(app, passwords):
@@ -51,9 +51,12 @@ def test_unique_fio_and_one_chief(app):
     assert q(app, "SELECT COUNT(*) FROM doctors WHERE is_chief = 1")[0][0] == 1
 
 
-def test_new_doctors_have_no_chief_flag_or_activity(app):
+def test_new_doctors_have_no_chief_flag_or_history(app):
+    """Новые врачи (7-20): не начальники, прошлых приёмов нет (интервалы только от опорной даты; записи на будущее создаёт 1.8)."""
     assert q(app, "SELECT COUNT(*) FROM doctors WHERE id > 6 AND is_chief = 1")[0][0] == 0
-    assert q(app, "SELECT COUNT(*) FROM appointments a JOIN schedule_slots s ON s.id = a.slot_id WHERE s.doctor_id > 6")[0][0] == 0
+    assert q(app, "SELECT COUNT(*) FROM schedule_slots WHERE doctor_id > 6 AND start_at < '2026-11-09'")[0][0] == 0
+    assert q(app, "SELECT COUNT(*) FROM appointments a JOIN schedule_slots s ON s.id = a.slot_id WHERE s.doctor_id > 6 AND s.start_at < '2026-11-09'")[0][0] == 0
+    assert q(app, "SELECT COUNT(*) FROM medical_records m JOIN appointments a ON a.id = m.appointment_id JOIN schedule_slots s ON s.id = a.slot_id WHERE s.doctor_id > 6")[0][0] == 0
 
 
 def test_load_groups_split_without_rounding(app):
@@ -68,3 +71,4 @@ def test_foreign_keys_clean(app):
         assert con.execute("PRAGMA foreign_key_check").fetchall() == []
     finally:
         con.close()
+

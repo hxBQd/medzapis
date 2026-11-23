@@ -2,10 +2,12 @@
 
 import sqlite3
 from contextlib import contextmanager
-from datetime import date, datetime
+from datetime import date, datetime, time
 from pathlib import Path
 
 from flask import current_app, g
+
+import seed_appointments
 
 DB_DIR = Path(__file__).resolve().parent / "db"
 
@@ -43,14 +45,19 @@ def transaction():
     con.execute("COMMIT")
 
 
-def init_db(path, today=None):
-    """Создать базу из db/schema.sql и db/seed.sql, если в файле ещё нет таблиц.
+def init_db(path, today=None, now=None):
+    """Создать базу из db/schema.sql и db/seed.sql, если в файле ещё нет таблиц, и записи пациентов (seed_appointments, 1.8).
 
-    today - опорная дата начальных данных (ГГГГ-ММ-ДД, строка или date). По умолчанию None: seed.sql сам берёт
-    текущий день СУБД (date('now', 'localtime')). Явная дата нужна только тестам и демонстрационным сборкам.
+    today - опорная дата начальных данных (ГГГГ-ММ-ДД, строка или date). По умолчанию None: текущий день СУБД
+    (date('now', 'localtime') - тот же локальный день, что и datetime.now() приложения); он вычисляется один раз
+    и используется и в seed.sql, и в генерации записей. Явная дата нужна только тестам и демонстрационным сборкам.
+    now - момент сборки (datetime или 'ГГГГ-ММ-ДД ЧЧ:ММ:СС'): записи, чьё время уже наступило, закрываются как
+    состоялась/неявка. По умолчанию текущее время СУБД; при явной today без now - 08:00 этого дня (время, которое подменяют тесты).
     """
     if today is not None:
         today = (today if isinstance(today, date) else date.fromisoformat(today)).isoformat()
+    if now is not None and not isinstance(now, datetime):
+        now = datetime.strptime(now, "%Y-%m-%d %H:%M:%S")
     con = connect(path)
     try:
         if (
@@ -60,11 +67,21 @@ def init_db(path, today=None):
             == 0
         ):
             con.executescript((DB_DIR / "schema.sql").read_text(encoding="utf-8"))
-            if today is not None:
-                # seed.sql создаёт seed_ctx сам (CREATE ... IF NOT EXISTS); готовая таблица подменяет «сегодня».
-                con.execute("CREATE TEMP TABLE seed_ctx (today TEXT NOT NULL)")
-                con.execute("INSERT INTO seed_ctx (today) VALUES (?)", (today,))
+            if now is None:
+                if today is None:
+                    now = datetime.strptime(
+                        con.execute("SELECT datetime('now', 'localtime')").fetchone()[0],
+                        "%Y-%m-%d %H:%M:%S",
+                    )
+                else:
+                    now = datetime.combine(date.fromisoformat(today), time(8, 0))
+            if today is None:
+                today = now.date().isoformat()
+            # seed.sql создаёт seed_ctx сам (CREATE ... IF NOT EXISTS); готовая таблица задаёт единое «сегодня» seed и записей.
+            con.execute("CREATE TEMP TABLE seed_ctx (today TEXT NOT NULL)")
+            con.execute("INSERT INTO seed_ctx (today) VALUES (?)", (today,))
             con.executescript((DB_DIR / "seed.sql").read_text(encoding="utf-8"))
+            seed_appointments.generate(con, today, now)
             con.execute("PRAGMA foreign_keys = ON")
             if con.execute("PRAGMA foreign_key_check").fetchall():
                 raise RuntimeError(
@@ -97,3 +114,4 @@ def log_op(
             description,
         ),
     )
+

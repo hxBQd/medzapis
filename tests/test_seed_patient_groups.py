@@ -1,4 +1,4 @@
-"""1.7: 400 пациентов, четыре группы по правилу id % 20, нормы посещений за горизонт и их ёмкость."""
+"""1.7/1.8: 600 пациентов, четыре группы по правилу id % 20, нормы посещений за горизонт и их ёмкость."""
 
 import sqlite3
 
@@ -25,15 +25,15 @@ def ids(app):
 
 def test_total_is_multiple_of_20_and_ids_are_continuous(app):
     all_ids = ids(app)
-    assert len(all_ids) == 400 and len(all_ids) % 20 == 0 and all_ids == list(range(1, 401))
+    assert len(all_ids) == 600 and len(all_ids) % 20 == 0 and all_ids == list(range(1, 601))
 
 
 def test_group_shares_are_25_45_20_10(app):
     counts = {name: 0 for name in GROUPS}
     for pid in ids(app):
         counts[group_of(pid)] += 1
-    assert counts == {"редко": 100, "регулярно": 180, "часто": 80, "очень часто": 40}
-    shares = {name: n / 400 * 100 for name, n in counts.items()}
+    assert counts == {"редко": 150, "регулярно": 270, "часто": 120, "очень часто": 60}
+    shares = {name: n / 600 * 100 for name, n in counts.items()}
     assert shares == {"редко": 25, "регулярно": 45, "часто": 20, "очень часто": 10} and sum(shares.values()) == 100
     assert 20 <= shares["редко"] <= 30 and 40 <= shares["регулярно"] <= 50  # допустимые диапазоны из требований
 
@@ -47,8 +47,9 @@ def test_visit_norms_fit_into_schedule_capacity(app):
         ).fetchone()[0]
     finally:
         con.close()
-    size = {name: sum(1 for pid in range(1, 401) if group_of(pid) == name) for name in GROUPS}
+    size = {name: sum(1 for pid in range(1, 601) if group_of(pid) == name) for name in GROUPS}
     low = sum(size[n] * GROUPS[n][1] for n in GROUPS)
     high = sum(size[n] * GROUPS[n][2] for n in GROUPS)
-    assert (low, high) == (3120, 5900)
+    assert (low, high) == (4680, 8850)
     assert high < capacity  # даже при максимальных нормах интервалов хватает (загрузка < 100%)
+

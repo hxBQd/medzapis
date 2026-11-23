@@ -22,7 +22,7 @@ def test_every_patient_has_own_patient_account(app):
         " JOIN users u ON u.id = p.user_id JOIN roles r ON r.id = u.role_id",
     )
     total = q(app, "SELECT COUNT(*) FROM patients")[0][0]
-    assert total == 400 and len(rows) == total  # ни одного пациента без аккаунта
+    assert total == 600 and len(rows) == total  # ни одного пациента без аккаунта
     assert len({r[1] for r in rows}) == total and len({r[2] for r in rows}) == total  # аккаунты и логины уникальны
     assert all(r[2].startswith("patient_") and r[3] == "пациент" and r[4] == "активна" for r in rows)
 
@@ -42,7 +42,7 @@ def test_patient_accounts_are_not_shared_or_orphaned(app):
 
 
 def pw(passwords, login):
-    """Пароль учётной записи: у пациентов 011-400 общий пароль (строка patient_011 в seed_accounts.md)."""
+    """Пароль учётной записи: у пациентов 011-600 общий пароль (строка patient_011 в seed_accounts.md)."""
     return passwords.get(login) or passwords["patient_011"]
 
 
@@ -56,20 +56,20 @@ def test_passwords_stored_only_as_hashes(app, passwords):
         assert plain not in seed
         assert h.startswith("pbkdf2:sha256:") and f"${salt}$" in h
         hashes.setdefault((h, plain), login)  # общий хеш проверяем один раз (1 000 000 итераций)
-    assert len(hashes) == 11  # 10 прежних пациентов со своими паролями + один общий хеш пациентов 011-400
+    assert len(hashes) == 11  # 10 прежних пациентов со своими паролями + один общий хеш пациентов 011-600
     for (h, plain), _ in hashes.items():
         assert check_password_hash(h, plain)
 
 
 def test_generated_patients_have_sequential_logins(app):
     rows = q(app, "SELECT p.id, u.login FROM patients p JOIN users u ON u.id = p.user_id WHERE p.id > 10 ORDER BY p.id")
-    assert len(rows) == 390 and all(login == f"patient_{pid:03d}" for pid, login in rows)
+    assert len(rows) == 590 and all(login == f"patient_{pid:03d}" for pid, login in rows)
 
 
 def test_patients_log_in_and_see_only_own_data(app, passwords):
     """Все 10 прежних пациентов и выборка сгенерированных входят и видят в /my только свою карточку."""
     cards = q(app, "SELECT p.last_name, p.card_number, u.login FROM patients p JOIN users u ON u.id = p.user_id")
-    sample = cards[:10] + [c for c in cards[10:] if int(c[2][-3:]) in (11, 250, 400)]
+    sample = cards[:10] + [c for c in cards[10:] if int(c[2][-3:]) in (11, 250, 400, 600)]
     for last_name, card, login in sample:
         client = app.test_client()
         resp = client.post("/login", data={"login": login, "password": pw(passwords, login)})
@@ -79,3 +79,4 @@ def test_patients_log_in_and_see_only_own_data(app, passwords):
         for other_name, other_card, _ in sample:
             if other_card != card:
                 assert other_card not in body and other_name not in body, (login, other_name)
+

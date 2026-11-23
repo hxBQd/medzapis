@@ -81,7 +81,7 @@ def test_create_user_validation(adm, row):
     assert text("M43") in page(create(adm, password="short"))
     assert text("M44") in page(create(adm, login="REGISTRAR"))
     assert text("M05", поля="Роль") in page(create(adm, role_id="99"))
-    assert row("SELECT count(*) AS n FROM users")["n"] == 422
+    assert row("SELECT count(*) AS n FROM users")["n"] == 622
 
 
 def free_doctor(app):
@@ -333,3 +333,4 @@ def test_every_change_is_logged(adm, app):
     )  # ошибка валидации: в журнал не пишется
     assert len(logs(app)) - before == 3
     assert all(x["user_id"] == 1 for x in logs(app)[-3:])
+

@@ -54,17 +54,19 @@ def test_visits_by_doctors_seed_numbers(client, login):
         "Петров": ("Терапевтическое отделение", "1"),
         "Смирнов": ("Хирургическое отделение", "1"),
         "Лебедева": ("Хирургическое отделение", "1"),
+        "Орлов": ("Неврологическое отделение", "1"),  # 1.8: прежняя запись 9 («явился» в прошлом) закрыта как «состоялась»
         "Козлова": ("Терапевтическое отделение", "1"),
     }
-    assert rows[-1] == ["Всего", "", "6"]
+    assert rows[-1] == ["Всего", "", "7"]
 
 
 def test_visits_by_departments_and_filters(client, login):
     rows = cells(get(client, login, "admin", f"/reports/visits?{NOV}&group=dept"))
     assert rows[1:] == [
+        ["Неврологическое отделение", "1"],
         ["Терапевтическое отделение", "4"],
         ["Хирургическое отделение", "2"],
-        ["Всего", "6"],
+        ["Всего", "7"],
     ]
     rows = cells(get(client, login, "admin", f"/reports/visits?{NOV}&department_id=2"))
     assert rows[-1] == ["Всего", "", "2"] and len(rows) == 4
@@ -102,7 +104,7 @@ def test_doctor_sees_only_own_and_chief_all(client, login):
     assert "Выгрузить CSV" not in html and 'name="doctor_id"' not in html
     c = client.application.test_client()
     rows = cells(get(c, login, "dr_ivanova", f"/reports/visits?{NOV}"))
-    assert rows[-1][-1] == "6"
+    assert rows[-1][-1] == "7"
     assert "Выгрузить CSV" in page(c.get(f"/reports/visits?{NOV}"))
 
 
@@ -245,8 +247,8 @@ def test_csv_admin_and_chief(client, login, row):
     )
     assert (
         rows[1] == ["Врач", "Отделение", "Приёмов"]
-        and rows[-1] == ["Всего", "", "6"]
-        and len(rows) == 8
+        and rows[-1] == ["Всего", "", "7"]
+        and len(rows) == 9
     )
     r = client.get(
         f"/reports?report=noshow&{NOV}&format=csv"
@@ -306,3 +308,4 @@ def test_print_form_present(client, login):
         and "01.11.2026 – 30.11.2026" in body
     )
     assert "Соколов Виктор Андреевич" in body
+

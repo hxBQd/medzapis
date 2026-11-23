@@ -18,6 +18,11 @@ from app import create_app  # noqa: E402
 # (booking/schedule/reports.now_dt = 2026-11-09 08:00). В обычном запуске приложения опорная дата - текущий день.
 SEED_TODAY = "2026-11-09"
 
+# Интервалы врача 1 на 2026-11-10 (09:00, 09:20, 10:20), которые тесты используют как заведомо свободные («занять»/«перенести»).
+# Начальные данные теперь содержат записи пациентов на весь горизонт (1.8), поэтому в копии базы теста эти интервалы освобождаются:
+# сгенерированные записи на них удаляются (на них нет медкарт, назначений и уведомлений), интервал становится «свободен».
+TEST_FREE_SLOTS = (505, 506, 510)
+
 
 @pytest.fixture(scope="session")
 def template_db(tmp_path_factory):
@@ -37,6 +42,13 @@ def passwords():
 def app(template_db, tmp_path):
     path = tmp_path / "test.db"
     shutil.copy(template_db, path)
+    con = dbmod.connect(path)
+    try:
+        marks = ",".join("?" * len(TEST_FREE_SLOTS))
+        con.execute(f"DELETE FROM appointments WHERE slot_id IN ({marks})", TEST_FREE_SLOTS)
+        con.execute(f"UPDATE schedule_slots SET state = 'свободен' WHERE id IN ({marks})", TEST_FREE_SLOTS)
+    finally:
+        con.close()
     return create_app({"TESTING": True, "DATABASE": str(path), "SECRET_KEY": "test"})
 
 
@@ -74,3 +86,4 @@ def row(app):
 def page(resp):
     """Текст страницы без HTML-экранирования (для сравнения с текстами сообщений)."""
     return html.unescape(resp.get_data(as_text=True))
+
