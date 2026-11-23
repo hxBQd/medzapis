@@ -46,7 +46,9 @@ def test_search_first_today_last_and_next_day(client, login, clock):
     login(client, "registrar")
     assert ids(search(client, "2026-11-09", "2026-11-09"))  # сегодня входит в горизонт
     body = page(search(client, LAST, LAST))
-    assert ID_RE.findall(body) and text("M51", дата="09.12.2026") not in body  # последний день доступен
+    assert (
+        ID_RE.findall(body) and text("M51", дата="09.12.2026") not in body
+    )  # последний день доступен
     body = page(search(client, "2026-12-10", "2026-12-10"))  # следующий день недоступен
     assert not ID_RE.findall(body) and text("M51", дата="09.12.2026") in body
 
@@ -57,7 +59,9 @@ def test_search_period_is_cut_by_horizon(client, login, clock, row):
     found = ids(resp)
     assert found and text("M51", дата="09.12.2026") in page(resp)
     for sid in found:
-        assert row("SELECT start_at FROM schedule_slots WHERE id = ?", sid)[0].startswith(LAST)
+        assert row("SELECT start_at FROM schedule_slots WHERE id = ?", sid)[
+            0
+        ].startswith(LAST)
 
 
 def test_booking_after_horizon_is_refused(app, client, login, clock, row):
@@ -71,23 +75,39 @@ def test_booking_after_horizon_is_refused(app, client, login, clock, row):
     )
     con.commit()
     con.close()
-    late = row("SELECT id FROM schedule_slots WHERE doctor_id = 1 AND start_at = '2026-12-10 09:00:00'")[0]
-    ok = row(f"SELECT id FROM schedule_slots WHERE doctor_id = 1 AND start_at = '{LAST} 09:00:00'")[0]
-    resp = client.post(f"/booking/new/{late}", data={"card_number": "000104"}, follow_redirects=True)
+    late = row(
+        "SELECT id FROM schedule_slots WHERE doctor_id = 1 AND start_at = '2026-12-10 09:00:00'"
+    )[0]
+
+    ok = row(
+        "SELECT id FROM schedule_slots WHERE doctor_id = 1 AND state = 'свободен'"
+        f" AND start_at LIKE '{LAST}%' ORDER BY start_at LIMIT 1"
+    )[0]
+
+    resp = client.post(
+        f"/booking/new/{late}", data={"card_number": "000104"}, follow_redirects=True
+    )
     assert text("M51", дата="09.12.2026") in page(resp)
     assert row("SELECT count(*) FROM appointments WHERE slot_id = ?", late)[0] == 0
-    assert client.post(f"/booking/new/{ok}", data={"card_number": "000104"}).status_code == 302
+    assert (
+        client.post(f"/booking/new/{ok}", data={"card_number": "000104"}).status_code
+        == 302
+    )
     assert row("SELECT count(*) FROM appointments WHERE slot_id = ?", ok)[0] == 1
 
 
-@pytest.mark.parametrize("today", ["2026-11-09", "2026-11-21", "2026-01-31", "2027-01-31", "2028-01-31"])
+@pytest.mark.parametrize(
+    "today", ["2026-11-09", "2026-11-21", "2026-01-31", "2027-01-31", "2028-01-31"]
+)
 def test_seed_horizon_matches_app(tmp_path, today):
     """Последний день интервалов в seed - последний рабочий день не позже границы приложения; следующего дня нет."""
     path = tmp_path / "h.db"
     dbmod.init_db(path, today=today)
     con = sqlite3.connect(path)
     try:
-        last = max(r[0][:10] for r in con.execute("SELECT start_at FROM schedule_slots"))
+        last = max(
+            r[0][:10] for r in con.execute("SELECT start_at FROM schedule_slots")
+        )
     finally:
         con.close()
     border = booking.horizon_last(date.fromisoformat(today))

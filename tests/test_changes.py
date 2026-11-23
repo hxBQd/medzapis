@@ -163,14 +163,17 @@ def test_reschedule_to_busy_or_same_slot_refused(
     )
 
 
+FUTURE_SLOT = 510  # свободен в тестовой копии (conftest.TEST_FREE_SLOTS), позже 09:30
+
+
 def test_reschedule_to_past_slot_refused(client, login, sql, appt, clock):
-    a = appt(507)  # 09:40 ещё впереди
+    a = appt(FUTURE_SLOT)  # интервал ещё впереди
     clock[0] = datetime(2026, 11, 10, 9, 30)
     login(client, "patient_sidorov")
     assert text("M11") in page(
         post(client, a, "reschedule", slot_id=SLOT2, confirm="yes")
     )  # 09:20 уже прошло
-    assert (status(sql, a), state(sql, 507), state(sql, SLOT2)) == (
+    assert (status(sql, a), state(sql, FUTURE_SLOT), state(sql, SLOT2)) == (
         "активна",
         "занят",
         "свободен",
