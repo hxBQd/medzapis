@@ -35,8 +35,8 @@ def create_app(config=None):
     app.config.update(
         SECRET_KEY=os.environ.get("SECRET_KEY", "dev-only-change-me"),
         DATABASE=os.environ.get("MEDZAPIS_DB", str(ROOT / "instance" / "medzapis.db")),
-        SESSION_TIMEOUT=15 * 60,
-        PERMANENT_SESSION_LIFETIME=timedelta(minutes=15),
+        SESSION_TIMEOUT=15 * 60,  # 15 * 60 # 5 не удалять - для теста так делаю
+        PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=os.environ.get("MEDZAPIS_SECURE_COOKIE") == "1",
